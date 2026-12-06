@@ -1088,10 +1088,13 @@ const NetworkEngine = (() => {
     let currentState = null;
     let pollTimer = null;
     let isFetching = false;
+    let isSyncing = false;
+    let lastSyncTime = 0;
     let lastJsonSnapshot = "";
 
     function createInitialRoomState() {
         return {
+            _ver: 1,
             phase: "select",
             turnNumber: 1,
             currentTurn: "p1",
@@ -1127,7 +1130,7 @@ const NetworkEngine = (() => {
     async function fetchState() {
         if (!roomId) return null;
         try {
-            const res = await fetch(`/api/room/${encodeURIComponent(roomId)}`, {
+            const res = await fetch(`/api/room/${encodeURIComponent(roomId)}?t=${Date.now()}`, {
                 cache: "no-store"
             });
             if (!res.ok) return null;
@@ -1140,33 +1143,53 @@ const NetworkEngine = (() => {
 
     async function syncState() {
         if (!roomId || !currentState) return;
-        lastJsonSnapshot = JSON.stringify(currentState);
+        isSyncing = true;
+        lastSyncTime = Date.now();
+
+        // 每次本機主動同步，強制遞增版本號，防止舊封包覆蓋
+        currentState._ver = (currentState._ver || 0) + 1;
+        const payload = JSON.stringify(currentState);
+        lastJsonSnapshot = payload;
+
         try {
             await fetch(`/api/room/${encodeURIComponent(roomId)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: lastJsonSnapshot
+                body: payload
             });
         } catch (err) {
             console.warn("同步房間狀態失敗:", err);
+        } finally {
+            lastSyncTime = Date.now();
+            isSyncing = false;
         }
     }
 
     function startPolling(onUpdateCallback) {
         stopPolling();
         pollTimer = setInterval(async () => {
-            if (isFetching || !roomId) return;
+            // 正在讀取、正在上傳同步、或剛上傳完 1.2 秒內的緩衝期，皆跳過讀取避免畫面閃現回滾
+            if (isFetching || isSyncing || !roomId) return;
+            if (Date.now() - lastSyncTime < 1200) return;
+
             isFetching = true;
+            const requestStartTime = Date.now();
             try {
                 const remote = await fetchState();
-                if (remote) {
-                    const snapshot = JSON.stringify(remote);
-                    if (snapshot !== lastJsonSnapshot) {
-                        lastJsonSnapshot = snapshot;
-                        currentState = remote;
-                        if (typeof onUpdateCallback === "function") {
-                            onUpdateCallback(remote);
-                        }
+                // 若在等待伺服器回應期間，本機剛好執行了新的操作，直接丟棄這包過期的舊資料
+                if (!remote || isSyncing || lastSyncTime > requestStartTime) return;
+
+                // 版本號檢查：若遠端狀態比本機目前狀態還舊，直接忽略
+                const localVer = (currentState && currentState._ver) || 0;
+                const remoteVer = remote._ver || 0;
+                if (remoteVer < localVer) return;
+
+                const snapshot = JSON.stringify(remote);
+                if (snapshot !== lastJsonSnapshot) {
+                    lastJsonSnapshot = snapshot;
+                    currentState = remote;
+                    if (typeof onUpdateCallback === "function") {
+                        onUpdateCallback(remote);
                     }
                 }
             } finally {
