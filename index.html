@@ -432,6 +432,60 @@
             75% { filter: brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(-2px); }
         }
         .fx-unit-hit { animation: hit-blink 0.4s ease-in-out; }
+
+        /* 📱 手機螢幕自適應排版 (RWD) */
+        @media (max-width: 600px) {
+            :root {
+                /* 6x6 棋盤自動依手機螢幕寬度縮放，完整容納不超出 */
+                --cell-size: calc((100vw - 56px) / 6);
+            }
+            body {
+                padding: 8px;
+                overflow-x: hidden;
+            }
+            .card {
+                padding: 16px 12px;
+            }
+            .char-grid {
+                grid-template-columns: 1fr;
+            }
+            .status-bar {
+                padding: 10px;
+            }
+            .status-top {
+                font-size: 14px;
+            }
+            .players-hp-grid {
+                gap: 8px;
+            }
+            .hp-card {
+                padding: 6px 8px;
+            }
+            .hp-header {
+                font-size: 12px;
+            }
+            #game-board {
+                padding: 5px;
+                gap: 3px;
+            }
+            .cell > div {
+                width: calc(var(--cell-size) * 0.88) !important;
+                height: calc(var(--cell-size) * 0.88) !important;
+            }
+            .controls {
+                gap: 6px;
+            }
+            .controls button {
+                padding: 9px 12px;
+                font-size: 13.5px;
+            }
+            .log-box {
+                font-size: 12.5px;
+                padding: 8px 10px;
+                line-height: 1.45;
+                word-break: break-word;
+            }
+        }
     </style>
 </head>
 <body>
@@ -515,7 +569,6 @@
         <div class="log-box" id="battle-log">戰鬥準備中...</div>
     </div>
 <!-- #endregion -->
-
 <script>
 // #region 【第 2 塊：地圖大小、像素角色立繪與角色資料庫】
 const cleanedImageCache = {};
