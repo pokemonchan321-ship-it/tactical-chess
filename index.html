@@ -1,0 +1,1762 @@
+<!-- #region 【第 1 塊：HTML 介面骨架與 CSS 樣式】 -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雙人戰術戰棋</title>
+    <style>
+        :root {
+            --cell-size: 74px;
+            --bg-dark: #1b2631;
+            --panel-bg: #243342;
+            --border-color: #34495e;
+        }
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-dark);
+            color: #ecf0f1;
+            font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .screen { width: 100%; max-width: 680px; }
+        .hidden { display: none !important; }
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+            margin-bottom: 14px;
+        }
+        h1, h2, h3 { margin-top: 0; text-align: center; }
+        .row { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+        input[type="text"] {
+            padding: 10px 14px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #546e7a;
+            background: #1a252f;
+            color: #fff;
+            width: 200px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2980b9;
+            color: white;
+            transition: transform 0.1s, background 0.15s;
+        }
+        button:hover:not(:disabled) { background: #3498db; transform: translateY(-1px); }
+        button:disabled { background: #455a64; color: #90a4ae; cursor: not-allowed; }
+        .btn-danger { background: #c0392b; }
+        .btn-danger:hover:not(:disabled) { background: #e74c3c; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover:not(:disabled) { background: #2ecc71; }
+        .btn-warn { background: #d35400; }
+        .btn-warn:hover:not(:disabled) { background: #e67e22; }
+        .btn-secondary { background: #455a64; }
+        .btn-secondary:hover:not(:disabled) { background: #607d8b; }
+
+        /* 首頁主選單按鈕 */
+        .home-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0 10px;
+        }
+        .home-btn {
+            width: 240px;
+            padding: 14px 20px;
+            font-size: 17px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* 角色圖鑑卡片 */
+        .codex-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .codex-card {
+            background: #1c2833;
+            border: 1px solid #34495e;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .codex-avatar {
+            width: 86px;
+            height: 86px;
+            background: radial-gradient(circle, rgba(52,152,219,0.22) 0%, rgba(26,37,47,0.8) 75%);
+            border: 1px solid #2c3e50;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .codex-info { flex: 1; }
+        .codex-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .stat-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .stat-badge {
+            background: #243342;
+            border: 1px solid #3d566e;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 12px;
+            color: #ecf0f1;
+            font-weight: bold;
+        }
+        .codex-desc {
+            font-size: 13px;
+            color: #bdc3c7;
+            line-height: 1.55;
+        }
+
+        /* 選角卡片 */
+        .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+        .char-card {
+            background: #1c2833;
+            border: 2px solid #34495e;
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .char-card:hover { border-color: #3498db; }
+        .char-card.selected { border-color: #2ecc71; background: #1e382d; box-shadow: 0 0 12px rgba(46,204,113,0.35); }
+        .char-desc { font-size: 12.5px; color: #bdc3c7; line-height: 1.5; margin-top: 8px; }
+
+        /* 戰鬥狀態列與視覺化血條 */
+        .status-bar {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+        .status-top { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .players-hp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .hp-card {
+            background: #1a252f;
+            border: 1px solid #2c3e50;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+        .hp-card.p1-card { border-left: 4px solid #3498db; }
+        .hp-card.p2-card { border-left: 4px solid #e74c3c; }
+        .hp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .hp-track {
+            width: 100%;
+            height: 16px;
+            background: #0f171e;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #34495e;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+        }
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+        }
+        .hp-fill.hp-mid { background: linear-gradient(90deg, #d35400, #f39c12); }
+        .hp-fill.hp-low { background: linear-gradient(90deg, #922b21, #e74c3c); }
+        .hp-fill.hp-fog {
+            width: 100% !important;
+            background: repeating-linear-gradient(45deg, #2c3e50 0, #2c3e50 8px, #1c2833 8px, #1c2833 16px);
+        }
+        .hp-text-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 1px 2px #000, 0 0 4px #000;
+            letter-spacing: 0.5px;
+        }
+        .temp-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: #f39c12;
+        }
+        .temp-pip {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #2c3e50;
+            transition: background 0.25s, box-shadow 0.25s;
+        }
+        .temp-pip.active {
+            background: linear-gradient(90deg, #ff5722, #ff9800);
+            box-shadow: 0 0 6px rgba(255, 152, 0, 0.75);
+        }
+
+        /* 棋盤容器與草地格子 */
+        .board-wrapper { display: flex; justify-content: center; margin: 10px 0; }
+        #game-board {
+            position: relative;
+            display: grid;
+            gap: 4px;
+            background: #2c3e50;
+            padding: 8px;
+            border-radius: 10px;
+            border: 2px solid #455a64;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+            overflow: visible;
+        }
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            background-color: #6ab04c;
+            background-image: radial-gradient(rgba(255,255,255,0.12) 12%, transparent 13%);
+            background-size: 16px 16px;
+            border-radius: 6px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -3px 0 rgba(0,0,0,0.25);
+            transition: filter 0.12s;
+        }
+        .cell.dark-grass { background-color: #589c3e; }
+        .cell:hover { filter: brightness(1.1); }
+
+        /* 戰爭迷霧與高亮 */
+        .cell.fog {
+            background-color: #1c242b !important;
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0, rgba(255,255,255,0.02) 6px, transparent 6px, transparent 12px);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.85);
+        }
+        .cell.move-highlight { box-shadow: inset 0 0 0 3px #3498db, 0 0 10px rgba(52,152,219,0.7); }
+        .cell.attack-highlight { box-shadow: inset 0 0 0 3px #e74c3c, 0 0 10px rgba(231,76,60,0.75); }
+        .cell.blind-snipe-highlight { box-shadow: inset 0 0 0 2px #f39c12, 0 0 8px rgba(243,156,18,0.55); }
+        .cell.aoe-preview { background-color: rgba(230, 126, 34, 0.72) !important; box-shadow: inset 0 0 0 3px #ff5722; }
+        .cell.burn-revealed {
+            background-color: #6ab04c !important;
+            box-shadow: inset 0 0 0 3px #ff5722, 0 0 14px rgba(255,87,34,0.85);
+        }
+
+        /* 操作列與戰報 */
+        .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+        .log-box {
+            background: #1a252f;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            color: #f1c40f;
+            text-align: center;
+            min-height: 40px;
+        }
+
+        /* 戰鬥視覺特效動畫 */
+        @keyframes board-shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 3px); }
+            40% { transform: translate(5px, -3px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 2px); }
+        }
+        .shake-board { animation: board-shake 0.35s ease-in-out; }
+
+        @keyframes float-dmg {
+            0% { opacity: 0; transform: translate(-50%, 5px) scale(0.7); }
+            20% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+            80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -38px) scale(0.9); }
+        }
+        .fx-floating-text {
+            position: absolute;
+            left: 50%;
+            top: 12%;
+            transform: translateX(-50%);
+            font-weight: 900;
+            font-size: 18px;
+            pointer-events: none;
+            z-index: 50;
+            white-space: nowrap;
+            text-shadow: 0 2px 4px #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            animation: float-dmg 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .fx-boulder {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            margin-left: -17px;
+            margin-top: -17px;
+            border-radius: 45% 55% 50% 48%;
+            background: radial-gradient(circle at 30% 30%, #fff176 0%, #ff5722 45%, #4e1609 85%, #1a0804 100%);
+            border: 2px solid #ffab40;
+            box-shadow: 0 0 16px #ff5722, 0 0 28px #ff3d00;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        .fx-bullet {
+            position: absolute;
+            width: 24px;
+            height: 5px;
+            margin-left: -12px;
+            margin-top: -2.5px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, rgba(255,23,68,0.1), #ff1744 45%, #ffffff 100%);
+            box-shadow: 0 0 10px #ff1744, 0 0 18px #ff5252;
+            pointer-events: none;
+            z-index: 60;
+        }
+        .fx-bullet-trail {
+            position: absolute;
+            height: 3px;
+            margin-top: -1.5px;
+            transform-origin: 0 50%;
+            background: linear-gradient(90deg, rgba(255,23,68,0.15), rgba(255,235,59,0.9));
+            box-shadow: 0 0 8px #ff1744;
+            pointer-events: none;
+            z-index: 55;
+            animation: trail-fade 0.32s ease-out forwards;
+        }
+        @keyframes trail-fade {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes lava-boom {
+            0% { opacity: 0.95; transform: scale(0.3); background: radial-gradient(circle, #fff176 0%, #ff5722 55%, rgba(183,28,28,0) 80%); }
+            50% { opacity: 0.85; transform: scale(1.15); }
+            100% { opacity: 0; transform: scale(1.3); }
+        }
+        .fx-lava-blast {
+            position: absolute;
+            inset: -6px;
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 30;
+            animation: lava-boom 0.65s ease-out forwards;
+        }
+
+        @keyframes snipe-crosshair {
+            0% { opacity: 0; transform: scale(1.8) rotate(0deg); }
+            35% { opacity: 1; transform: scale(0.95) rotate(45deg); }
+            75% { opacity: 1; transform: scale(1.05) rotate(45deg); }
+            100% { opacity: 0; transform: scale(1.2) rotate(90deg); }
+        }
+        .fx-snipe-lock {
+            position: absolute;
+            inset: 4px;
+            border: 3px solid #ff1744;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #ff1744, inset 0 0 8px #ff1744;
+            pointer-events: none;
+            z-index: 35;
+            animation: snipe-crosshair 0.75s ease-out forwards;
+        }
+        .fx-snipe-lock::before, .fx-snipe-lock::after {
+            content: "";
+            position: absolute;
+            background: #ff1744;
+        }
+        .fx-snipe-lock::before { top: 50%; left: -4px; right: -4px; height: 2px; transform: translateY(-50%); }
+        .fx-snipe-lock::after { left: 50%; top: -4px; bottom: -4px; width: 2px; transform: translateX(-50%); }
+
+        @keyframes slash-flash {
+            0% { opacity: 1; transform: scale(0.5) rotate(-35deg); }
+            50% { opacity: 1; transform: scale(1.15) rotate(10deg); }
+            100% { opacity: 0; transform: scale(1.3) rotate(25deg); }
+        }
+        .fx-slash {
+            position: absolute;
+            inset: 6px;
+            border-top: 4px solid #fff;
+            border-right: 4px solid #ffeb3b;
+            border-radius: 50%;
+            filter: drop-shadow(0 0 6px #ff9800);
+            pointer-events: none;
+            z-index: 32;
+            animation: slash-flash 0.45s ease-out forwards;
+        }
+
+        @keyframes hit-blink {
+            0%, 100% { filter: brightness(1); transform: translateX(0); }
+            25% { filter: brightness(2.5) sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(-4px); }
+            50% { filter: brightness(1.8); transform: translateX(4px); }
+            75% { filter: brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(-2px); }
+        }
+        .fx-unit-hit { animation: hit-blink 0.4s ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <!-- 首頁主選單 -->
+    <div id="home-screen" class="screen card">
+        <h1 style="font-size:28px; margin-bottom:8px;">⚔️ 雙人戰術戰棋</h1>
+        <p style="text-align:center; color:#bdc3c7; font-size:14px; margin-top:0;">戰爭迷霧 · 心理博弈 · 雙人連線對決</p>
+        <div class="home-menu">
+            <button class="btn-success home-btn" onclick="LobbyController.goToLobby()">⚔️ 開始遊戲</button>
+            <button class="home-btn" onclick="LobbyController.openCodex()">📖 角色圖鑑</button>
+        </div>
+    </div>
+
+    <!-- 房間大廳畫面 -->
+    <div id="lobby-screen" class="screen card hidden">
+        <h2>🚪 加入對戰房間</h2>
+        <div class="row">
+            <input type="text" id="room-input" placeholder="輸入房間代碼 (例: 1234)" value="1234">
+        </div>
+        <div class="row">
+            <button onclick="LobbyController.joinRoom('p1')">我是玩家 1 (藍方)</button>
+            <button class="btn-danger" onclick="LobbyController.joinRoom('p2')">我是玩家 2 (紅方)</button>
+        </div>
+        <p id="lobby-msg" style="text-align:center; color:#bdc3c7; font-size:13px;">請兩位玩家輸入相同房號並分別選擇 P1 / P2</p>
+        <div class="row" style="margin-top:16px;">
+            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回首頁</button>
+        </div>
+    </div>
+
+    <!-- 角色圖鑑畫面 -->
+    <div id="codex-screen" class="screen card hidden">
+        <h2>📖 角色圖鑑</h2>
+        <p style="text-align:center; color:#95a5a6; font-size:13px; margin-top:-6px;">檢視所有參戰角色的數值、視野範圍與專屬技能機制</p>
+        <div id="codex-list" class="codex-grid"></div>
+        <div class="row" style="margin-top:18px;">
+            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回首頁</button>
+        </div>
+    </div>
+
+    <!-- 選角畫面 -->
+    <div id="select-screen" class="screen card hidden">
+        <h2 id="select-title">選擇出戰角色</h2>
+        <div id="char-list" class="char-grid"></div>
+        <div class="row" style="margin-top:16px;">
+            <button id="btn-confirm-char" class="btn-success" onclick="LobbyController.confirmCharacter()">鎖定角色並準備</button>
+            <button class="btn-warn" onclick="LobbyController.resetRoom()">重置房間</button>
+            <button class="btn-secondary" onclick="LobbyController.backToHome()">離開房間</button>
+        </div>
+        <p id="select-status" style="text-align:center; color:#f1c40f; font-size:14px;">等待選擇角色...</p>
+    </div>
+
+    <!-- 戰鬥畫面 -->
+    <div id="battle-screen" class="screen hidden">
+        <div class="status-bar">
+            <div class="status-top">
+                <span id="turn-indicator">等待中...</span>
+                <div>
+                    <span id="turn-count">第 1 回合</span>
+                    <button id="btn-mute" onclick="this.innerText = SoundFX.toggleMute() ? '🔇 靜音' : '🔊 音效';" style="background:#34495e; color:#ecf0f1; border:1px solid #546e7a; border-radius:4px; padding:2px 8px; font-size:12px; cursor:pointer; margin-left:8px;">🔊 音效</button>
+                </div>
+            </div>
+            <div class="players-hp-grid">
+                <div id="p1-status" class="hp-card p1-card"></div>
+                <div id="p2-status" class="hp-card p2-card"></div>
+            </div>
+        </div>
+
+        <div class="board-wrapper">
+            <div id="game-board"></div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-move" onclick="BattleController.selectAction('move')">移動</button>
+            <button id="btn-attack" onclick="BattleController.selectAction('attack')">普攻</button>
+            <button id="btn-skill" onclick="BattleController.selectAction('skill')">技能</button>
+            <button id="btn-end-turn" class="btn-warn" onclick="BattleController.endTurn()">結束回合</button>
+            <button class="btn-danger" onclick="LobbyController.resetRoom()">離開/重置</button>
+        </div>
+
+        <div class="log-box" id="battle-log">戰鬥準備中...</div>
+    </div>
+<!-- #endregion -->
+
+<script>
+// #region 【第 2 塊：地圖大小、像素角色立繪與角色資料庫】
+const cleanedImageCache = {};
+
+function processCharSprite(charId, src) {
+    if (cleanedImageCache[charId] !== undefined) return;
+    cleanedImageCache[charId] = null;
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+        try {
+            const w = img.naturalWidth;
+            const h = img.naturalHeight;
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] < 40) {
+                    data[i] = 255; data[i + 1] = 255; data[i + 2] = 255; data[i + 3] = 255;
+                } else {
+                    data[i + 3] = 255;
+                }
+            }
+
+            const corners = [
+                [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
+                [Math.floor(w * 0.04), 0], [0, Math.floor(h * 0.04)]
+            ];
+            const bgColors = corners.map(([x, y]) => {
+                const idx = (y * w + x) * 4;
+                return [data[idx], data[idx + 1], data[idx + 2]];
+            });
+
+            const isBgColor = (idx) => {
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                return bgColors.some(([br, bg, bb]) =>
+                    Math.abs(r - br) <= 32 && Math.abs(g - bg) <= 32 && Math.abs(b - bb) <= 32
+                );
+            };
+
+            const visited = new Uint8Array(w * h);
+            const queue = [];
+            for (let x = 0; x < w; x++) {
+                queue.push(x, (h - 1) * w + x);
+            }
+            for (let y = 0; y < h; y++) {
+                queue.push(y * w, y * w + (w - 1));
+            }
+
+            let head = 0;
+            while (head < queue.length) {
+                const pos = queue[head++];
+                if (visited[pos]) continue;
+                visited[pos] = 1;
+
+                const idx = pos * 4;
+                if (isBgColor(idx)) {
+                    data[idx + 3] = 0;
+                    const x = pos % w;
+                    const y = (pos - x) / w;
+                    if (x > 0 && !visited[pos - 1]) queue.push(pos - 1);
+                    if (x < w - 1 && !visited[pos + 1]) queue.push(pos + 1);
+                    if (y > 0 && !visited[pos - w]) queue.push(pos - w);
+                    if (y < h - 1 && !visited[pos + w]) queue.push(pos + w);
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+
+            let minX = w, minY = h, maxX = 0, maxY = 0;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    if (data[(y * w + x) * 4 + 3] > 0) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (maxX >= minX && maxY >= minY) {
+                const trimW = maxX - minX + 1;
+                const trimH = maxY - minY + 1;
+                const trimCanvas = document.createElement("canvas");
+                trimCanvas.width = trimW;
+                trimCanvas.height = trimH;
+                trimCanvas.getContext("2d").drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+                cleanedImageCache[charId] = trimCanvas.toDataURL("image/png");
+            } else {
+                cleanedImageCache[charId] = canvas.toDataURL("image/png");
+            }
+
+            if (typeof renderBoard === "function" && NetworkEngine.getState()?.phase === "battle") {
+                renderBoard();
+            }
+            if (typeof LobbyController !== "undefined" && !document.getElementById("codex-screen")?.classList.contains("hidden")) {
+                LobbyController.renderCodex();
+            }
+        } catch (e) {
+            cleanedImageCache[charId] = src;
+        }
+    };
+    img.onerror = () => {
+        cleanedImageCache[charId] = "ERROR";
+    };
+    img.src = src;
+}
+
+function getCharImageHtml(charId, size = 66) {
+    const imgMap = {
+        lava_giant: "/char-img/lava_giant",
+        sniper: "/char-img/sniper"
+    };
+    const charShortName = charId === "lava_giant" ? "岩漿" : "狙擊";
+    const rawSrc = imgMap[charId] || "";
+
+    if (cleanedImageCache[charId] === undefined && rawSrc) {
+        processCharSprite(charId, rawSrc);
+    }
+
+    const cachedSrc = cleanedImageCache[charId];
+    if (cachedSrc && cachedSrc !== "ERROR") {
+        return `
+        <div style="width:${size}px; height:${size}px; position:relative; display:flex; justify-content:center; align-items:flex-end; pointer-events:none; margin-bottom:2px;">
+            <img src="${cachedSrc}" style="width:100%; height:100%; object-fit:contain; object-position:bottom center; image-rendering:pixelated; display:block; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.8));">
+        </div>`;
+    }
+
+    return `
+    <div style="width:${size}px; height:${size}px; position:relative; display:flex; justify-content:center; align-items:center; pointer-events:none;">
+        <div style="font-weight:bold; font-size:13px; color:#fff; text-shadow: 1px 1px 2px #000;">${charShortName}</div>
+    </div>`;
+}
+
+function getGameConfig() {
+    return {
+        ROWS: 6,
+        COLS: 6,
+        CHARACTERS: {
+            lava_giant: {
+                id: "lava_giant",
+                name: "岩漿巨人",
+                shortName: "岩漿",
+                maxHp: 500,
+                moveRange: 1,
+                atkRange: 1,
+                atkDmg: 100,
+                visionType: "cross",
+                visionRange: 3,
+                skillType: "lava_burst",
+                skillName: "熔岩爆裂",
+                skillRange: 3,
+                skillDmg: 100,
+                skillCostTemp: 5,
+                skillInitialCd: 0,
+                skillMaxCd: 0,
+                isAoe3x3: true,
+                passiveId: "lava_core",
+                desc: "HP:500 | 移動:1 | 普攻:100(1格) | 視野:十字各3格(斜角迷霧) | 技能【熔岩爆裂】(耗5溫度, 射程3, 需視野): 以敵人為中心3×3造成100傷害並附加2回合灼燒(每回合損50HP且破隱高亮) | 被動: 回合開始+1溫度、敵人受灼燒傷害+1溫度、血量首次低於一半+2溫度"
+            },
+            sniper: {
+                id: "sniper",
+                name: "狙擊手",
+                shortName: "狙擊",
+                maxHp: 350,
+                moveRange: 2,
+                atkRange: 2,
+                atkDmg: 50,
+                visionType: "diamond",
+                visionRange: 2,
+                skillType: "dual_snipe",
+                skillName: "穿甲狙擊 / 盲狙",
+                skillRange: 2,
+                skillDmg: 100,
+                blindDmg: 75,
+                skillInitialCd: 1,
+                skillMaxCd: 0,
+                isAoe3x3: false,
+                passiveId: "none",
+                desc: "HP:350 | 移動:菱形2格 | 普攻:50(菱形2格) | 視野:菱形2格 | 雙階段技能(首回合不可放，之後每回合1次)：①敵人在視野內時【穿甲狙擊】指定視野內敵人造成100點傷害；②敵人不在視野內時【盲狙】指定全場任意一格，若命中敵人則造成75傷害並使敵人短暫高亮顯形（敵人下回合開始時消失）！"
+            }
+        }
+    };
+}
+const { ROWS, COLS, CHARACTERS } = getGameConfig();
+// #endregion
+
+// #region 【第 3 塊：距離、視野與範圍判定工具 (GameUtils)】
+const GameUtils = (() => {
+    function getDistance(r1, c1, r2, c2) {
+        return Math.abs(r1 - r2) + Math.abs(c1 - c2);
+    }
+
+    function isIn3x3(centerR, centerC, targetR, targetC) {
+        return Math.abs(centerR - targetR) <= 1 && Math.abs(centerC - targetC) <= 1;
+    }
+
+    function isCellInBaseVision(viewer, r, c) {
+        const dr = Math.abs(viewer.r - r);
+        const dc = Math.abs(viewer.c - c);
+        if (viewer.visionType === "cross") {
+            return (dr === 0 && dc <= viewer.visionRange) || (dc === 0 && dr <= viewer.visionRange);
+        }
+        return (dr + dc) <= viewer.visionRange;
+    }
+
+    function isEnemyForceRevealed(enemy) {
+        return (enemy.burnTurns > 0) || (enemy.revealedTurns > 0);
+    }
+
+    function canSeeEnemy(viewer, enemy) {
+        if (isEnemyForceRevealed(enemy)) return true;
+        return isCellInBaseVision(viewer, enemy.r, enemy.c);
+    }
+
+    function isCellOccupied(gameState, r, c) {
+        const p1 = gameState.players.p1;
+        const p2 = gameState.players.p2;
+        return (p1.r === r && p1.c === c) || (p2.r === r && p2.c === c);
+    }
+
+    return {
+        getDistance,
+        isIn3x3,
+        isCellInBaseVision,
+        isEnemyForceRevealed,
+        canSeeEnemy,
+        isCellOccupied
+    };
+})();
+// #endregion
+
+// #region 【第 4 塊：8-bit 合成音效引擎 (SoundFX) 與戰鬥視覺特效 (BattleFX)】
+const SoundFX = (() => {
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getCtx() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function playTone(freq, endFreq, duration, type = "square", volume = 0.12, delay = 0) {
+        if (isMuted) return;
+        const ctx = getCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    function playNoise(duration, volume = 0.18, filterFreq = 800, delay = 0) {
+        if (isMuted) return;
+        const ctx = getCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const bufferSize = ctx.sampleRate * duration;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(filterFreq, now);
+        filter.frequency.exponentialRampToValueAtTime(100, now + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start(now);
+    }
+
+    return {
+        toggleMute() {
+            isMuted = !isMuted;
+            return isMuted;
+        },
+        click() {
+            playTone(520, 680, 0.06, "sine", 0.08);
+        },
+        move() {
+            playTone(180, 260, 0.08, "triangle", 0.12);
+            playTone(240, 320, 0.08, "triangle", 0.10, 0.07);
+        },
+        melee() {
+            playNoise(0.18, 0.2, 1200);
+            playTone(220, 70, 0.2, "sawtooth", 0.16);
+        },
+        boulderThrow() {
+            playTone(160, 360, 0.32, "triangle", 0.15);
+        },
+        lavaBurst() {
+            playNoise(0.55, 0.28, 650);
+            playTone(140, 35, 0.55, "sawtooth", 0.22);
+            playTone(95, 28, 0.6, "square", 0.15, 0.05);
+        },
+        snipe() {
+            playNoise(0.25, 0.25, 2400);
+            playTone(980, 120, 0.22, "sawtooth", 0.18);
+        },
+        burnTick() {
+            playNoise(0.22, 0.12, 1500);
+            playTone(320, 180, 0.2, "triangle", 0.10);
+        },
+        turnStart() {
+            playTone(440, 440, 0.09, "sine", 0.09);
+            playTone(660, 660, 0.14, "sine", 0.10, 0.09);
+        }
+    };
+})();
+
+const BattleFX = (() => {
+    let lastPlayedFxId = 0;
+
+    function getCellEl(r, c) {
+        return document.querySelector(`#game-board .cell[data-r="${r}"][data-c="${c}"]`);
+    }
+
+    function getCellCenter(r, c) {
+        const board = document.getElementById("game-board");
+        const cell = getCellEl(r, c);
+        if (!board || !cell) return null;
+        return {
+            x: cell.offsetLeft + cell.offsetWidth / 2,
+            y: cell.offsetTop + cell.offsetHeight / 2
+        };
+    }
+
+    function spawnFloatingText(r, c, text, color = "#ff5252") {
+        const cell = getCellEl(r, c);
+        if (!cell) return;
+        const el = document.createElement("div");
+        el.className = "fx-floating-text";
+        el.style.color = color;
+        el.innerText = text;
+        cell.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+    }
+
+    function triggerHitBlink(r, c) {
+        const cell = getCellEl(r, c);
+        if (!cell) return;
+        const unit = cell.querySelector(".unit-sprite-wrap");
+        if (unit) {
+            unit.classList.remove("fx-unit-hit");
+            void unit.offsetWidth;
+            unit.classList.add("fx-unit-hit");
+        }
+    }
+
+    function triggerBoardShake() {
+        const board = document.getElementById("game-board");
+        if (!board) return;
+        board.classList.remove("shake-board");
+        void board.offsetWidth;
+        board.classList.add("shake-board");
+        setTimeout(() => board.classList.remove("shake-board"), 380);
+    }
+
+    function playFxEvent(fx) {
+        if (!fx || !fx.id || fx.id <= lastPlayedFxId) return;
+        lastPlayedFxId = fx.id;
+
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        const me = gameState?.players?.[myRole];
+        const actorRole = fx.actorRole;
+
+        // 迷霧視野守衛：若施法者是對手，且我方目前看不到對手
+        if (actorRole && actorRole !== myRole && gameState && !gameState.isGameOver) {
+            const enemyActor = gameState.players[actorRole];
+            const canSeeActor = GameUtils.canSeeEnemy(me, enemyActor);
+
+            if (!canSeeActor) {
+                if (fx.dmg > 0 && me && me.r === fx.r && me.c === fx.c) {
+                    SoundFX.snipe();
+                    triggerBoardShake();
+                    triggerHitBlink(me.r, me.c);
+                    spawnFloatingText(me.r, me.c, `-${fx.dmg} 🎯`, "#ff1744");
+                }
+                return;
+            }
+        }
+
+        if (fx.type === "move") {
+            SoundFX.move();
+        } else if (fx.type === "melee") {
+            SoundFX.melee();
+            const cell = getCellEl(fx.r, fx.c);
+            if (cell) {
+                const slash = document.createElement("div");
+                slash.className = "fx-slash";
+                cell.appendChild(slash);
+                setTimeout(() => slash.remove(), 500);
+            }
+            if (fx.dmg > 0) {
+                triggerHitBlink(fx.r, fx.c);
+                spawnFloatingText(fx.r, fx.c, `-${fx.dmg}`, "#ff5252");
+            }
+        } else if (fx.type === "lava_burst") {
+            SoundFX.lavaBurst();
+            triggerBoardShake();
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    const cell = getCellEl(fx.r + dr, fx.c + dc);
+                    if (cell) {
+                        const boom = document.createElement("div");
+                        boom.className = "fx-lava-blast";
+                        cell.appendChild(boom);
+                        setTimeout(() => boom.remove(), 700);
+                    }
+                }
+            }
+            if (fx.dmg > 0) {
+                triggerHitBlink(fx.r, fx.c);
+                spawnFloatingText(fx.r, fx.c, `-${fx.dmg} 🔥`, "#ff9100");
+            }
+        } else if (fx.type === "snipe") {
+            SoundFX.snipe();
+            triggerBoardShake();
+            const cell = getCellEl(fx.r, fx.c);
+            if (cell) {
+                const lock = document.createElement("div");
+                lock.className = "fx-snipe-lock";
+                cell.appendChild(lock);
+                setTimeout(() => lock.remove(), 800);
+            }
+            if (fx.dmg > 0) {
+                triggerHitBlink(fx.r, fx.c);
+                spawnFloatingText(fx.r, fx.c, `-${fx.dmg} 🎯`, "#ff1744");
+            } else {
+                spawnFloatingText(fx.r, fx.c, "MISS", "#b0bec5");
+            }
+        } else if (fx.type === "burn_tick") {
+            SoundFX.burnTick();
+            triggerHitBlink(fx.r, fx.c);
+            spawnFloatingText(fx.r, fx.c, `-${fx.dmg} 🔥`, "#ff6d00");
+        }
+    }
+
+    return {
+        createFx(type, r, c, dmg = 0, extra = {}) {
+            return {
+                id: Date.now() + Math.random(),
+                actorRole: NetworkEngine.getMyRole(),
+                type,
+                r,
+                c,
+                dmg,
+                ...extra
+            };
+        },
+        playFxEvent
+    };
+})();
+// #endregion
+
+// #region 【第 5 塊：雲端與區網通用連線同步引擎 (NetworkEngine)】
+const NetworkEngine = (() => {
+    let roomId = null;
+    let myRole = null;
+    let currentState = null;
+    let pollTimer = null;
+    let isFetching = false;
+    let lastJsonSnapshot = "";
+
+    function createInitialRoomState() {
+        return {
+            phase: "select",
+            turnNumber: 1,
+            currentTurn: "p1",
+            hasMoved: false,
+            hasActed: false,
+            isGameOver: false,
+            log: "等待雙方玩家鎖定角色...",
+            lastFx: null,
+            selections: {
+                p1: { charId: "lava_giant", ready: false },
+                p2: { charId: "sniper", ready: false }
+            },
+            players: {
+                p1: null,
+                p2: null
+            }
+        };
+    }
+
+    function setRoom(rId, role) {
+        roomId = rId;
+        myRole = role;
+    }
+
+    function getRoomId() { return roomId; }
+    function getMyRole() { return myRole; }
+    function getState() { return currentState; }
+    function setState(state) {
+        currentState = state;
+        lastJsonSnapshot = JSON.stringify(state);
+    }
+
+    async function fetchState() {
+        if (!roomId) return null;
+        try {
+            const res = await fetch(`/api/room/${encodeURIComponent(roomId)}`, {
+                cache: "no-store"
+            });
+            if (!res.ok) return null;
+            return await res.json();
+        } catch (err) {
+            console.warn("讀取房間狀態失敗:", err);
+            return null;
+        }
+    }
+
+    async function syncState() {
+        if (!roomId || !currentState) return;
+        lastJsonSnapshot = JSON.stringify(currentState);
+        try {
+            await fetch(`/api/room/${encodeURIComponent(roomId)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: lastJsonSnapshot
+            });
+        } catch (err) {
+            console.warn("同步房間狀態失敗:", err);
+        }
+    }
+
+    function startPolling(onUpdateCallback) {
+        stopPolling();
+        pollTimer = setInterval(async () => {
+            if (isFetching || !roomId) return;
+            isFetching = true;
+            try {
+                const remote = await fetchState();
+                if (remote) {
+                    const snapshot = JSON.stringify(remote);
+                    if (snapshot !== lastJsonSnapshot) {
+                        lastJsonSnapshot = snapshot;
+                        currentState = remote;
+                        if (typeof onUpdateCallback === "function") {
+                            onUpdateCallback(remote);
+                        }
+                    }
+                }
+            } finally {
+                isFetching = false;
+            }
+        }, 700);
+    }
+
+    function stopPolling() {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    return {
+        createInitialRoomState,
+        setRoom,
+        getRoomId,
+        getMyRole,
+        getState,
+        setState,
+        fetchState,
+        syncState,
+        startPolling,
+        stopPolling
+    };
+})();
+// #endregion
+
+// #region 【第 6 塊：大廳加入、圖鑑與選角控制器 (LobbyController)】
+const LobbyController = (() => {
+    let selectedCharId = "lava_giant";
+
+    function showScreen(screenId) {
+        ["home-screen", "lobby-screen", "codex-screen", "select-screen", "battle-screen"].forEach(id => {
+            document.getElementById(id).classList.toggle("hidden", id !== screenId);
+        });
+    }
+
+    function goToLobby() {
+        SoundFX.click();
+        showScreen("lobby-screen");
+    }
+
+    function backToHome() {
+        SoundFX.click();
+        NetworkEngine.stopPolling();
+        showScreen("home-screen");
+    }
+
+    function renderCodex() {
+        const container = document.getElementById("codex-list");
+        if (!container) return;
+        container.innerHTML = "";
+
+        Object.values(CHARACTERS).forEach(ch => {
+            const visionText = ch.visionType === "cross"
+                ? `十字 ${ch.visionRange} 格`
+                : `菱形 ${ch.visionRange} 格`;
+
+            const card = document.createElement("div");
+            card.className = "codex-card";
+            card.innerHTML = `
+                <div class="codex-avatar">
+                    ${getCharImageHtml(ch.id, 72)}
+                </div>
+                <div class="codex-info">
+                    <div class="codex-title">
+                        <span>${ch.name}</span>
+                        <span style="font-size:12px; color:#f1c40f; background:#2c3e50; padding:2px 8px; border-radius:4px;">技能：${ch.skillName}</span>
+                    </div>
+                    <div class="stat-badges">
+                        <span class="stat-badge">❤️ 生命 ${ch.maxHp}</span>
+                        <span class="stat-badge">👟 移動 ${ch.moveRange} 格</span>
+                        <span class="stat-badge">⚔️ 普攻 ${ch.atkDmg} (射程 ${ch.atkRange})</span>
+                        <span class="stat-badge">👁️ 視野 ${visionText}</span>
+                    </div>
+                    <div class="codex-desc">${ch.desc}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function openCodex() {
+        SoundFX.click();
+        renderCodex();
+        showScreen("codex-screen");
+    }
+
+    function buildUnitFromChar(charId, role, r, c) {
+        const base = CHARACTERS[charId];
+        return {
+            ...base,
+            role,
+            playerLabel: role === "p1" ? "玩家 1 (藍方)" : "玩家 2 (紅方)",
+            hp: base.maxHp,
+            r,
+            c,
+            temp: 0,
+            burnTurns: 0,
+            revealedTurns: 0,
+            skillCd: base.skillInitialCd || 0,
+            halfHpTriggered: false
+        };
+    }
+
+    function renderCharacterCards() {
+        const container = document.getElementById("char-list");
+        container.innerHTML = "";
+        Object.values(CHARACTERS).forEach(ch => {
+            const card = document.createElement("div");
+            card.className = "char-card" + (selectedCharId === ch.id ? " selected" : "");
+            card.innerHTML = `
+                <div style="display:flex; align-items:center; gap:10px;">
+                    ${getCharImageHtml(ch.id, 52)}
+                    <div>
+                        <div style="font-weight:bold; font-size:16px; color:#fff;">${ch.name}</div>
+                        <div style="font-size:12px; color:#2ecc71;">點擊選擇</div>
+                    </div>
+                </div>
+                <div class="char-desc">${ch.desc}</div>
+            `;
+            card.onclick = () => {
+                const state = NetworkEngine.getState();
+                const myRole = NetworkEngine.getMyRole();
+                if (state && state.selections[myRole]?.ready) return;
+                SoundFX.click();
+                selectedCharId = ch.id;
+                renderCharacterCards();
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function handleStateUpdate(state) {
+        if (!state) return;
+        const myRole = NetworkEngine.getMyRole();
+
+        if (state.phase === "select") {
+            showScreen("select-screen");
+            const p1Ready = state.selections.p1.ready ? "✅ 已準備" : "⏳ 選角中";
+            const p2Ready = state.selections.p2.ready ? "✅ 已準備" : "⏳ 選角中";
+            document.getElementById("select-status").innerText = `藍方(P1): ${p1Ready} ｜ 紅方(P2): ${p2Ready}`;
+            document.getElementById("btn-confirm-char").disabled = !!state.selections[myRole].ready;
+        } else if (state.phase === "battle") {
+            showScreen("battle-screen");
+            renderBoard();
+        }
+    }
+
+    async function joinRoom(role) {
+        const roomInput = document.getElementById("room-input").value.trim();
+        if (!roomInput) {
+            alert("請輸入房間代碼！");
+            return;
+        }
+        SoundFX.click();
+        NetworkEngine.setRoom(roomInput, role);
+        selectedCharId = (role === "p1") ? "lava_giant" : "sniper";
+
+        let state = await NetworkEngine.fetchState();
+        if (!state) {
+            state = NetworkEngine.createInitialRoomState();
+            NetworkEngine.setState(state);
+            await NetworkEngine.syncState();
+        } else {
+            NetworkEngine.setState(state);
+        }
+
+        document.getElementById("select-title").innerText = `房間 [${roomInput}] - ${role === "p1" ? "玩家 1 (藍方)" : "玩家 2 (紅方)"} 選角`;
+        renderCharacterCards();
+        handleStateUpdate(state);
+        NetworkEngine.startPolling(handleStateUpdate);
+    }
+
+    async function confirmCharacter() {
+        const state = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        if (!state || !myRole) return;
+
+        SoundFX.click();
+        state.selections[myRole] = { charId: selectedCharId, ready: true };
+
+        if (state.selections.p1.ready && state.selections.p2.ready) {
+            state.phase = "battle";
+            state.turnNumber = 1;
+            state.currentTurn = "p1";
+            state.hasMoved = false;
+            state.hasActed = false;
+            state.isGameOver = false;
+            state.players.p1 = buildUnitFromChar(state.selections.p1.charId, "p1", 0, 0);
+            state.players.p2 = buildUnitFromChar(state.selections.p2.charId, "p2", ROWS - 1, COLS - 1);
+
+            let startLogs = ["雙方準備就緒，戰鬥開始！"];
+            if (state.players.p1.id === "lava_giant") {
+                state.players.p1.temp += 1;
+                startLogs.push("玩家 1 (藍方) 回合開始獲得 1 層溫度 (目前 1 層)");
+            }
+            state.log = startLogs.join(" ｜ ");
+        }
+
+        await NetworkEngine.syncState();
+        handleStateUpdate(state);
+    }
+
+    async function resetRoom() {
+        const roomId = NetworkEngine.getRoomId();
+        if (!roomId) return;
+        SoundFX.click();
+        const fresh = NetworkEngine.createInitialRoomState();
+        NetworkEngine.setState(fresh);
+        await NetworkEngine.syncState();
+        renderCharacterCards();
+        handleStateUpdate(fresh);
+    }
+
+    return { goToLobby, backToHome, openCodex, renderCodex, joinRoom, confirmCharacter, resetRoom };
+})();
+// #endregion
+
+// #region 【第 7 塊：棋盤渲染與狀態列 UI 更新】
+const BoardRenderer = (() => {
+    const boardElement = document.getElementById("game-board");
+    const btnMove = document.getElementById("btn-move");
+    const btnAttack = document.getElementById("btn-attack");
+    const btnSkill = document.getElementById("btn-skill");
+    const btnEndTurn = document.getElementById("btn-end-turn");
+
+    function formatPlayerStatus(tag, p, isVisible) {
+        const titleColor = tag === "P1" ? "#5dade2" : "#ec7063";
+
+        if (!isVisible) {
+            return `
+                <div class="hp-header">
+                    <span style="color:${titleColor};">${tag} · ${p.name}</span>
+                    <span style="font-size:11.5px; color:#95a5a6;">🌑 迷霧中</span>
+                </div>
+                <div class="hp-track">
+                    <div class="hp-fill hp-fog"></div>
+                    <div class="hp-text-overlay" style="color:#bdc3c7;">??? / ???</div>
+                </div>
+            `;
+        }
+
+        const currentHp = Math.max(0, p.hp);
+        const pct = Math.max(0, Math.min(100, (currentHp / p.maxHp) * 100));
+        let barColorClass = "";
+        if (pct <= 25) barColorClass = "hp-low";
+        else if (pct <= 50) barColorClass = "hp-mid";
+
+        let badges = [];
+        if (p.burnTurns > 0) badges.push(`🔥灼燒(${p.burnTurns})`);
+        if (p.revealedTurns > 0) badges.push(`🎯標記(${p.revealedTurns})`);
+        const badgeHtml = badges.length > 0 ? `<span style="font-size:11.5px;">${badges.join(" ")}</span>` : "";
+
+        let tempHtml = "";
+        if (p.id === "lava_giant") {
+            const maxPips = 5;
+            let pips = "";
+            for (let i = 1; i <= maxPips; i++) {
+                pips += `<div class="temp-pip ${p.temp >= i ? "active" : ""}"></div>`;
+            }
+            tempHtml = `
+                <div class="temp-bar">
+                    <span>🌡️${p.temp}</span>
+                    ${pips}
+                </div>
+            `;
+        }
+
+        return `
+            <div class="hp-header">
+                <span style="color:${titleColor};">${tag} · ${p.name}</span>
+                ${badgeHtml}
+            </div>
+            <div class="hp-track">
+                <div class="hp-fill ${barColorClass}" style="width:${pct}%;"></div>
+                <div class="hp-text-overlay">${currentHp} / ${p.maxHp}</div>
+            </div>
+            ${tempHtml}
+        `;
+    }
+
+    function updateUI() {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        const active = gameState.players[gameState.currentTurn];
+        const isMyTurn = (gameState.currentTurn === myRole);
+        const me = gameState.players[myRole];
+        const enemyKey = (myRole === "p1") ? "p2" : "p1";
+        const enemy = gameState.players[enemyKey];
+        const enemyVisible = gameState.isGameOver || GameUtils.canSeeEnemy(me, enemy);
+
+        const turnIndicator = document.getElementById("turn-indicator");
+        turnIndicator.innerText = isMyTurn ? `🟢 輪到你了！(${active.playerLabel})` : `⏳ 等待對手行動 (${active.playerLabel})`;
+        turnIndicator.style.color = isMyTurn ? "#2ecc71" : "#f39c12";
+
+        document.getElementById("turn-count").innerText = `第 ${gameState.turnNumber} 回合`;
+        document.getElementById("p1-status").innerHTML = formatPlayerStatus("P1", gameState.players.p1, myRole === "p1" || enemyVisible);
+        document.getElementById("p2-status").innerHTML = formatPlayerStatus("P2", gameState.players.p2, myRole === "p2" || enemyVisible);
+        document.getElementById("battle-log").innerText = gameState.log;
+
+        btnMove.disabled = !isMyTurn || gameState.hasMoved || gameState.isGameOver;
+        btnAttack.disabled = !isMyTurn || gameState.hasActed || gameState.isGameOver;
+
+        if (me.skillCostTemp) {
+            btnSkill.innerText = `${me.skillName} (耗${me.skillCostTemp}溫)`;
+            btnSkill.disabled = !isMyTurn || gameState.hasActed || gameState.isGameOver || (me.temp < me.skillCostTemp);
+        } else {
+            let displaySkillName = me.skillName;
+            if (me.skillType === "dual_snipe") {
+                displaySkillName = GameUtils.canSeeEnemy(me, enemy) ? "穿甲狙擊 (100傷)" : "盲狙 (全圖75傷)";
+            }
+
+            if (me.skillCd > 0) {
+                btnSkill.innerText = `${displaySkillName} (CD:${me.skillCd})`;
+                btnSkill.disabled = true;
+            } else {
+                btnSkill.innerText = displaySkillName;
+                btnSkill.disabled = !isMyTurn || gameState.hasActed || gameState.isGameOver;
+            }
+        }
+        btnEndTurn.disabled = !isMyTurn || gameState.isGameOver;
+    }
+
+    function updateAoePreview(hoverR, hoverC) {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        const currentAction = BattleController.getCurrentAction();
+        if (gameState.currentTurn !== myRole) return;
+
+        const active = gameState.players[gameState.currentTurn];
+        const enemy = gameState.players[(gameState.currentTurn === "p1") ? "p2" : "p1"];
+        const allCells = boardElement.querySelectorAll(".cell");
+
+        allCells.forEach(cell => cell.classList.remove("aoe-preview"));
+
+        if (currentAction === "skill" && active.isAoe3x3 && hoverR === enemy.r && hoverC === enemy.c && GameUtils.canSeeEnemy(active, enemy)) {
+            const enemyDist = GameUtils.getDistance(active.r, active.c, enemy.r, enemy.c);
+            if (enemyDist <= active.skillRange) {
+                allCells.forEach(cell => {
+                    const r = parseInt(cell.dataset.r);
+                    const c = parseInt(cell.dataset.c);
+                    if (GameUtils.isIn3x3(enemy.r, enemy.c, r, c)) {
+                        cell.classList.add("aoe-preview");
+                    }
+                });
+            }
+        }
+    }
+
+    function renderUnitToken(player, tag, teamColor) {
+        const statusIcon = (player.burnTurns > 0 ? "🔥" : "") + (player.revealedTurns > 0 ? "🎯" : "");
+        return `
+            <div class="unit-sprite-wrap" style="width:100%; height:100%; position:relative; display:flex; justify-content:center; align-items:center;">
+                <div style="position:absolute; bottom:4px; width:40px; height:12px; border-radius:50%; background:${teamColor}; opacity:0.65; box-shadow:0 0 6px ${teamColor};"></div>
+                <div style="font-size:9px; font-weight:bold; line-height:1; position:absolute; top:2px; left:3px; background:${teamColor}; color:#fff; padding:1px 4px; border-radius:3px; box-shadow:0 1px 2px rgba(0,0,0,0.8); z-index:5;">${tag}</div>
+                <div style="font-size:11px; line-height:1; position:absolute; top:1px; right:2px; z-index:5;">${statusIcon}</div>
+                <div style="position:relative; z-index:3;">
+                    ${getCharImageHtml(player.id, 66)}
+                </div>
+            </div>`;
+    }
+
+    function renderBoard() {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        const currentAction = BattleController.getCurrentAction();
+
+        boardElement.style.gridTemplateColumns = `repeat(${COLS}, var(--cell-size))`;
+        boardElement.innerHTML = "";
+
+        const active = gameState.players[gameState.currentTurn];
+        const isMyTurn = (gameState.currentTurn === myRole);
+        const me = gameState.players[myRole];
+        const enemyKey = (myRole === "p1") ? "p2" : "p1";
+        const enemy = gameState.players[enemyKey];
+        const enemyVisible = gameState.isGameOver || GameUtils.canSeeEnemy(me, enemy);
+
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = document.createElement("div");
+                cell.classList.add("cell");
+                cell.dataset.r = r;
+                cell.dataset.c = c;
+
+                if ((r + c) % 2 === 1) cell.classList.add("dark-grass");
+
+                const inMyVision = gameState.isGameOver || GameUtils.isCellInBaseVision(me, r, c);
+                const isRevealedEnemyCell = (enemy.r === r && enemy.c === c && GameUtils.isEnemyForceRevealed(enemy));
+
+                if (!inMyVision && !isRevealedEnemyCell) {
+                    cell.classList.add("fog");
+                }
+                if (isRevealedEnemyCell) {
+                    cell.classList.add("burn-revealed");
+                }
+
+                const p1 = gameState.players.p1;
+                const p2 = gameState.players.p2;
+
+                if (p1.r === r && p1.c === c && (myRole === "p1" || enemyVisible)) {
+                    cell.innerHTML = renderUnitToken(p1, "P1", "#2980b9");
+                } else if (p2.r === r && p2.c === c && (myRole === "p2" || enemyVisible)) {
+                    cell.innerHTML = renderUnitToken(p2, "P2", "#c0392b");
+                }
+
+                if (isMyTurn) {
+                    const dist = GameUtils.getDistance(active.r, active.c, r, c);
+                    if (currentAction === "move" && !gameState.hasMoved) {
+                        if (dist > 0 && dist <= active.moveRange && !GameUtils.isCellOccupied(gameState, r, c)) {
+                            cell.classList.add("move-highlight");
+                        }
+                    } else if (currentAction === "attack" && !gameState.hasActed) {
+                        if (dist > 0 && dist <= active.atkRange) {
+                            cell.classList.add("attack-highlight");
+                        }
+                    } else if (currentAction === "skill" && !gameState.hasActed) {
+                        if (active.skillType === "dual_snipe") {
+                            if (GameUtils.canSeeEnemy(active, enemy)) {
+                                if (dist > 0 && dist <= active.skillRange && GameUtils.isCellInBaseVision(active, r, c)) {
+                                    cell.classList.add("attack-highlight");
+                                }
+                            } else {
+                                if (!(active.r === r && active.c === c)) {
+                                    cell.classList.add("blind-snipe-highlight");
+                                }
+                            }
+                        } else {
+                            if (dist > 0 && dist <= active.skillRange) {
+                                cell.classList.add("attack-highlight");
+                            }
+                        }
+                    }
+                }
+
+                cell.addEventListener("mouseenter", () => updateAoePreview(r, c));
+                cell.addEventListener("click", () => BattleController.handleCellClick(r, c));
+                boardElement.appendChild(cell);
+            }
+        }
+        updateUI();
+
+        if (gameState.lastFx) {
+            BattleFX.playFxEvent(gameState.lastFx);
+        }
+    }
+
+    return { renderBoard };
+})();
+const renderBoard = BoardRenderer.renderBoard;
+// #endregion
+
+// #region 【第 8 塊：戰鬥操作控制器與回合結算邏輯】
+const BattleController = (() => {
+    let currentAction = null;
+
+    function getCurrentAction() {
+        return currentAction;
+    }
+
+    function selectAction(action) {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        if (gameState.currentTurn !== myRole || gameState.isGameOver) return;
+
+        SoundFX.click();
+        currentAction = (currentAction === action) ? null : action;
+        renderBoard();
+    }
+
+    async function handleCellClick(r, c) {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        if (gameState.currentTurn !== myRole || gameState.isGameOver || !currentAction) return;
+
+        const active = gameState.players[myRole];
+        const enemyKey = (myRole === "p1") ? "p2" : "p1";
+        const enemy = gameState.players[enemyKey];
+        const dist = GameUtils.getDistance(active.r, active.c, r, c);
+
+        // 1. 移動
+        if (currentAction === "move" && !gameState.hasMoved) {
+            if (dist > 0 && dist <= active.moveRange && !GameUtils.isCellOccupied(gameState, r, c)) {
+                active.r = r;
+                active.c = c;
+                gameState.hasMoved = true;
+                gameState.log = `${active.playerLabel} 移動至 (${r + 1}, ${c + 1})。`;
+                gameState.lastFx = BattleFX.createFx("move", r, c, 0);
+                currentAction = null;
+                renderBoard();
+                await NetworkEngine.syncState();
+            }
+            return;
+        }
+
+        // 2. 普攻
+        if (currentAction === "attack" && !gameState.hasActed) {
+            if (dist > 0 && dist <= active.atkRange) {
+                gameState.hasActed = true;
+                currentAction = null;
+
+                if (enemy.r === r && enemy.c === c && GameUtils.canSeeEnemy(active, enemy)) {
+                    enemy.hp -= active.atkDmg;
+                    let extraMsg = checkLavaHalfHpPassive(enemy);
+                    gameState.log = `${active.playerLabel} 發動普攻，命中 ${enemy.playerLabel} 造成 ${active.atkDmg} 傷害！${extraMsg}`;
+                    gameState.lastFx = BattleFX.createFx("melee", r, c, active.atkDmg);
+                    checkVictory(gameState, active, enemy);
+                } else {
+                    gameState.log = `${active.playerLabel} 朝 (${r + 1}, ${c + 1}) 揮空了！`;
+                    gameState.lastFx = BattleFX.createFx("melee", r, c, 0);
+                }
+                renderBoard();
+                await NetworkEngine.syncState();
+            }
+            return;
+        }
+
+        // 3. 技能
+        if (currentAction === "skill" && !gameState.hasActed) {
+            if (active.skillType === "lava_burst") {
+                if (active.temp >= active.skillCostTemp && dist > 0 && dist <= active.skillRange && enemy.r === r && enemy.c === c && GameUtils.canSeeEnemy(active, enemy)) {
+                    active.temp -= active.skillCostTemp;
+                    enemy.hp -= active.skillDmg;
+                    enemy.burnTurns = 2;
+                    gameState.hasActed = true;
+                    currentAction = null;
+
+                    let extraMsg = checkLavaHalfHpPassive(enemy);
+                    gameState.log = `🔥 ${active.playerLabel} 施放【熔岩爆裂】3×3 範圍轟擊，造成 ${active.skillDmg} 傷害並附加 2 回合灼燒！${extraMsg}`;
+                    gameState.lastFx = BattleFX.createFx("lava_burst", r, c, active.skillDmg);
+                    checkVictory(gameState, active, enemy);
+                    renderBoard();
+                    await NetworkEngine.syncState();
+                }
+                return;
+            }
+
+            if (active.skillType === "dual_snipe" && active.skillCd <= 0) {
+                const canSee = GameUtils.canSeeEnemy(active, enemy);
+
+                if (canSee) {
+                    if (dist > 0 && dist <= active.skillRange && GameUtils.isCellInBaseVision(active, r, c)) {
+                        gameState.hasActed = true;
+                        currentAction = null;
+
+                        if (enemy.r === r && enemy.c === c) {
+                            enemy.hp -= active.skillDmg;
+                            let extraMsg = checkLavaHalfHpPassive(enemy);
+                            gameState.log = `🎯 ${active.playerLabel} 施放【穿甲狙擊】精準命中 ${enemy.playerLabel}，造成 ${active.skillDmg} 傷害！${extraMsg}`;
+                            gameState.lastFx = BattleFX.createFx("snipe", r, c, active.skillDmg);
+                            checkVictory(gameState, active, enemy);
+                        } else {
+                            gameState.log = `${active.playerLabel} 的【穿甲狙擊】射偏了！`;
+                            gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
+                        }
+                        renderBoard();
+                        await NetworkEngine.syncState();
+                    }
+                } else {
+                    if (!(active.r === r && active.c === c)) {
+                        gameState.hasActed = true;
+                        currentAction = null;
+
+                        if (enemy.r === r && enemy.c === c) {
+                            enemy.hp -= active.blindDmg;
+                            enemy.revealedTurns = 1;
+                            let extraMsg = checkLavaHalfHpPassive(enemy);
+                            gameState.log = `💥 神準！【盲狙】跨越迷霧命中 (${r + 1}, ${c + 1}) 的 ${enemy.playerLabel}，造成 ${active.blindDmg} 傷害並使其顯形！${extraMsg}`;
+                            gameState.lastFx = BattleFX.createFx("snipe", r, c, active.blindDmg);
+                            checkVictory(gameState, active, enemy);
+                        } else {
+                            gameState.log = `💨 ${active.playerLabel} 朝迷霧中的 (${r + 1}, ${c + 1}) 發動【盲狙】，但沒有命中任何目標。`;
+                            gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
+                        }
+                        renderBoard();
+                        await NetworkEngine.syncState();
+                    }
+                }
+            }
+        }
+    }
+
+    function checkLavaHalfHpPassive(target) {
+        if (target.id === "lava_giant" && !target.halfHpTriggered && target.hp > 0 && target.hp < target.maxHp / 2) {
+            target.halfHpTriggered = true;
+            target.temp += 2;
+            return ` (🔥熔岩核心覺醒：血量低於一半，溫度 +2！)`;
+        }
+        return "";
+    }
+
+    function checkVictory(gameState, attacker, defender) {
+        if (defender.hp <= 0) {
+            defender.hp = 0;
+            gameState.isGameOver = true;
+            gameState.log += ` 🏆 ${attacker.playerLabel} 擊敗對手獲得最終勝利！`;
+        }
+    }
+
+    async function endTurn() {
+        const gameState = NetworkEngine.getState();
+        const myRole = NetworkEngine.getMyRole();
+        if (gameState.currentTurn !== myRole || gameState.isGameOver) return;
+
+        currentAction = null;
+        const nextRole = (myRole === "p1") ? "p2" : "p1";
+        const prevPlayer = gameState.players[myRole];
+        const nextPlayer = gameState.players[nextRole];
+
+        gameState.currentTurn = nextRole;
+        if (nextRole === "p1") gameState.turnNumber += 1;
+        gameState.hasMoved = false;
+        gameState.hasActed = false;
+
+        let turnLogs = [`輪到 ${nextPlayer.playerLabel} 行動。`];
+
+        if (nextPlayer.skillCd > 0) nextPlayer.skillCd -= 1;
+        if (nextPlayer.revealedTurns > 0) nextPlayer.revealedTurns -= 1;
+
+        if (nextPlayer.id === "lava_giant") {
+            nextPlayer.temp += 1;
+            turnLogs.push(`回合開始溫度 +1 (目前 ${nextPlayer.temp} 層)。`);
+        }
+
+        if (nextPlayer.burnTurns > 0) {
+            nextPlayer.hp -= 50;
+            nextPlayer.burnTurns -= 1;
+            turnLogs.push(`🔥 受到灼燒傷害 50 點！(剩餘 ${nextPlayer.burnTurns} 回合)`);
+            gameState.lastFx = BattleFX.createFx("burn_tick", nextPlayer.r, nextPlayer.c, 50);
+
+            if (prevPlayer.id === "lava_giant") {
+                prevPlayer.temp += 1;
+                turnLogs.push(`${prevPlayer.playerLabel} 吸收灼燒熱能，溫度 +1！`);
+            }
+            const passiveMsg = checkLavaHalfHpPassive(nextPlayer);
+            if (passiveMsg) turnLogs.push(passiveMsg);
+
+            if (nextPlayer.hp <= 0) {
+                nextPlayer.hp = 0;
+                gameState.isGameOver = true;
+                turnLogs.push(`🏆 ${prevPlayer.playerLabel} 獲得最終勝利！`);
+            }
+        } else {
+            SoundFX.turnStart();
+        }
+
+        gameState.log = turnLogs.join(" ");
+        renderBoard();
+        await NetworkEngine.syncState();
+    }
+
+    return { getCurrentAction, selectAction, handleCellClick, endTurn };
+})();
+// #endregion
+</script>
+</body>
+</html>

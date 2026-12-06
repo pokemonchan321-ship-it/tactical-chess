@@ -1,0 +1,15 @@
+{
+  "name": "tactical-chess",
+  "version": "1.0.0",
+  "description": "Two-player online tactical grid game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
