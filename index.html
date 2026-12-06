@@ -433,30 +433,34 @@
         }
         .fx-unit-hit { animation: hit-blink 0.4s ease-in-out; }
 
-        /* 📱 手機螢幕自適應排版 (RWD) */
-        @media (max-width: 600px) {
+        /* 📱 手機螢幕自適應排版 (RWD 加強版) */
+        @media (max-width: 768px) {
             :root {
-                /* 6x6 棋盤自動依手機螢幕寬度縮放，完整容納不超出 */
-                --cell-size: calc((100vw - 56px) / 6);
+                --cell-size: calc((100vw - 54px) / 6) !important;
             }
-            body {
-                padding: 8px;
-                overflow-x: hidden;
+            html, body {
+                padding: 8px 6px !important;
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+            }
+            .screen {
+                width: 100% !important;
+                max-width: 100% !important;
             }
             .card {
-                padding: 16px 12px;
+                padding: 14px 10px;
             }
             .char-grid {
                 grid-template-columns: 1fr;
             }
             .status-bar {
-                padding: 10px;
+                padding: 8px 10px;
             }
             .status-top {
-                font-size: 14px;
+                font-size: 13.5px;
             }
             .players-hp-grid {
-                gap: 8px;
+                gap: 6px;
             }
             .hp-card {
                 padding: 6px 8px;
@@ -464,20 +468,30 @@
             .hp-header {
                 font-size: 12px;
             }
+            .board-wrapper {
+                width: 100% !important;
+                overflow: hidden;
+            }
             #game-board {
-                padding: 5px;
-                gap: 3px;
+                padding: 5px !important;
+                gap: 3px !important;
+                max-width: calc(100vw - 16px) !important;
+                box-sizing: border-box !important;
+            }
+            .cell {
+                width: calc((100vw - 54px) / 6) !important;
+                height: calc((100vw - 54px) / 6) !important;
             }
             .cell > div {
-                width: calc(var(--cell-size) * 0.88) !important;
-                height: calc(var(--cell-size) * 0.88) !important;
+                width: 85% !important;
+                height: 85% !important;
             }
             .controls {
                 gap: 6px;
             }
             .controls button {
-                padding: 9px 12px;
-                font-size: 13.5px;
+                padding: 8px 11px;
+                font-size: 13px;
             }
             .log-box {
                 font-size: 12.5px;
