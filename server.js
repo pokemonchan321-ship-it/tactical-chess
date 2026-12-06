@@ -42,8 +42,8 @@ app.post("/api/room/:roomId", (req, res) => {
 // 角色像素立繪路由（優先讀取 images/ 子資料夾，若無則找根目錄）
 app.get("/char-img/:id", (req, res) => {
     const fileMap = {
-        lava_giant: "lava_giant.png",
-        sniper: "sniper.png"
+        lava_giant: "lava_giant.jpg",
+        sniper: "sniper.jpg"
     };
     const fileName = fileMap[req.params.id];
     if (!fileName) return res.status(404).end();
