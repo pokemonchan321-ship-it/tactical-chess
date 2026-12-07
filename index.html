@@ -1576,6 +1576,54 @@ const NetworkEngine = (() => {
 // #endregion
 
 // #region 【6-1：畫面切換與角色圖鑑渲染 (LobbyController 前半)】
+const _cleanIconCache = {};
+function loadTransparentIcon(imgEl, iconName) {
+    if (_cleanIconCache[iconName]) {
+        if (imgEl.src !== _cleanIconCache[iconName]) imgEl.src = _cleanIconCache[iconName];
+        return;
+    }
+    const rawImg = new Image();
+    rawImg.crossOrigin = "anonymous";
+    rawImg.onload = () => {
+        const w = rawImg.width, h = rawImg.height;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(rawImg, 0, 0);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const visited = new Uint8Array(w * h);
+        const queue = [0, w - 1, (h - 1) * w, h * w - 1];
+        const isBgPixel = (idx) => {
+            const r = data[idx * 4], g = data[idx * 4 + 1], b = data[idx * 4 + 2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            return (max - min) < 38 && min > 155;
+        };
+
+        while (queue.length > 0) {
+            const pos = queue.pop();
+            if (visited[pos]) continue;
+            visited[pos] = 1;
+            if (!isBgPixel(pos)) continue;
+
+            data[pos * 4 + 3] = 0;
+            const x = pos % w, y = (pos / w) | 0;
+            if (x > 0) queue.push(pos - 1);
+            if (x < w - 1) queue.push(pos + 1);
+            if (y > 0) queue.push(pos - w);
+            if (y < h - 1) queue.push(pos + w);
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        const cleanUrl = canvas.toDataURL("image/png");
+        _cleanIconCache[iconName] = cleanUrl;
+        imgEl.src = cleanUrl;
+    };
+    rawImg.src = `/char-img/${iconName}`;
+}
+
 const LobbyController = (() => {
     let selectedCharId = "lava_giant";
     let currentCodexIndex = 0;
@@ -1615,7 +1663,7 @@ const LobbyController = (() => {
         const skillIconFile = ch.id === "lava_giant" ? "skill_lava_burst" : "skill_snipe";
         const skillIconHtml = `<img src="/char-img/${skillIconFile}" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block;">`;
         const roleTag = ch.id === "lava_giant" ? "前排重裝 · 範圍灼燒" : "遠程狙擊 · 迷霧獵手";
-        const statIconStyle = "width:22px; height:22px; object-fit:contain; image-rendering:pixelated; vertical-align:middle; margin-right:4px;";
+        const statIconStyle = "width:22px; height:22px; object-fit:contain; image-rendering:pixelated; vertical-align:middle; margin-right:5px;";
 
         document.getElementById("codex-overview-view").classList.add("hidden");
         const detailView = document.getElementById("codex-detail-view");
@@ -1645,16 +1693,16 @@ const LobbyController = (() => {
 
                 <div class="detail-stats-row">
                     <span class="detail-stat-item" style="display:inline-flex; align-items:center;">
-                        <img src="/char-img/icon_hp" style="${statIconStyle}"> 生命 ${ch.maxHp}
+                        <img src="/char-img/icon_hp" onload="loadTransparentIcon(this, 'icon_hp')" style="${statIconStyle}">生命 ${ch.maxHp}
                     </span>
                     <span class="detail-stat-item" style="display:inline-flex; align-items:center;">
-                        <img src="/char-img/icon_atk" style="${statIconStyle}"> 普攻 ${ch.atkDmg}
+                        <img src="/char-img/icon_atk" onload="loadTransparentIcon(this, 'icon_atk')" style="${statIconStyle}">普攻 ${ch.atkDmg}
                     </span>
                     <span class="detail-stat-item" style="display:inline-flex; align-items:center;">
-                        <img src="/char-img/icon_move" style="${statIconStyle}"> 移動 ${ch.moveRange} 格
+                        <img src="/char-img/icon_move" onload="loadTransparentIcon(this, 'icon_move')" style="${statIconStyle}">移動 ${ch.moveRange} 格
                     </span>
                     <span class="detail-stat-item" style="display:inline-flex; align-items:center;">
-                        <img src="/char-img/icon_vision" style="${statIconStyle}"> 視野 ${visionText}
+                        <img src="/char-img/icon_vision" onload="loadTransparentIcon(this, 'icon_vision')" style="${statIconStyle}">視野 ${visionText}
                     </span>
                 </div>
 
