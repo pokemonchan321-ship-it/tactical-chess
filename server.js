@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const app = express();
 
 app.use(express.json());
@@ -39,25 +40,17 @@ app.post("/api/room/:roomId", (req, res) => {
     res.json({ ok: true });
 });
 
-// 角色像素立繪路由（優先讀取 images/ 子資料夾，若無則找根目錄）
+// 角色像素立繪與技能圖示路由（自動兼容 .jpg / .jpeg / .png）
 app.get("/char-img/:id", (req, res) => {
-    const fileMap = {
-        lava_giant: "lava_giant.jpg",
-        sniper: "sniper.jpg",
-        skill_lava_burst: "skill_lava_burst.jpeg"
-    };
-    const fileName = fileMap[req.params.id];
-    if (!fileName) return res.status(404).end();
-
-    const imagesPath = path.join(__dirname, "images", fileName);
-    const rootPath = path.join(__dirname, fileName);
-    res.sendFile(imagesPath, (err) => {
-        if (err) {
-            res.sendFile(rootPath, (err2) => {
-                if (err2) res.status(404).end();
-            });
-        }
-    });
+    const safeId = req.params.id.replace(/[^a-zA-Z0-9_-]/g, "");
+    const exts = [".jpg", ".jpeg", ".png"];
+    for (const ext of exts) {
+        const imgPath = path.join(__dirname, "images", safeId + ext);
+        if (fs.existsSync(imgPath)) return res.sendFile(imgPath);
+        const rootPath = path.join(__dirname, safeId + ext);
+        if (fs.existsSync(rootPath)) return res.sendFile(rootPath);
+    }
+    res.status(404).end();
 });
 
 // 監聽雲端動態分配的 PORT 與 0.0.0.0
