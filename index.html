@@ -5,18 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>雙人戰術戰棋</title>
     <style>
-        /* #region 【1-1：全域基礎樣式、按鈕與首頁/圖鑑/選角卡片】 */
+/* #region 【1-1：全域基礎樣式、按鈕與首頁/圖鑑/選角卡片】 */
         :root {
             --cell-size: 74px;
-            --bg-dark: #1b2631;
-            --panel-bg: #243342;
-            --border-color: #34495e;
+            --bg-dark: #0f1419;
+            --panel-bg: #182028;
+            --border-color: #2f3e4d;
+            --gold-accent: #d4af37;
+            --gold-dim: rgba(212, 175, 55, 0.28);
         }
         * { box-sizing: border-box; user-select: none; }
         body {
             margin: 0;
             padding: 16px;
             background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 50% 15%, rgba(41, 128, 185, 0.14) 0%, transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
             color: #ecf0f1;
             font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
             display: flex;
@@ -28,61 +35,156 @@
         .screen { width: 100%; max-width: 680px; }
         .hidden { display: none !important; }
         .card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 24px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+            position: relative;
+            background: linear-gradient(165deg, #1d2731 0%, #131a21 100%);
+            border: 1px solid #38495a;
+            border-radius: 12px;
+            padding: 28px 24px;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
             margin-bottom: 14px;
+            overflow: hidden;
         }
-        h1, h2, h3 { margin-top: 0; text-align: center; }
+        /* 卡片四角暗金戰術裝飾線 */
+        .card::before, .card::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--gold-accent);
+            opacity: 0.55;
+            pointer-events: none;
+        }
+        .card::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .card::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+        h1, h2, h3 { margin-top: 0; text-align: center; letter-spacing: 1px; }
         .row { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 14px 0; }
         input[type="text"] {
-            padding: 10px 14px;
+            padding: 11px 16px;
             font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
             border-radius: 6px;
-            border: 1px solid #546e7a;
-            background: #1a252f;
-            color: #fff;
-            width: 200px;
+            border: 1px solid #4a6075;
+            background: #0d1318;
+            color: #f1c40f;
+            width: 220px;
             text-align: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--gold-accent);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 0 10px var(--gold-dim);
+        }
+
+        /* 戰術金屬按鈕系統 */
         button {
-            padding: 10px 18px;
+            position: relative;
+            padding: 11px 20px;
             font-size: 15px;
             font-weight: bold;
-            border: none;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255,255,255,0.18);
             border-radius: 6px;
             cursor: pointer;
-            background: #2980b9;
-            color: white;
-            transition: transform 0.1s, background 0.15s;
+            background: linear-gradient(180deg, #2e86c1 0%, #1b4f72 100%);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.22);
+            transition: transform 0.12s, filter 0.15s, box-shadow 0.15s;
         }
-        button:hover:not(:disabled) { background: #3498db; transform: translateY(-1px); }
-        button:disabled { background: #455a64; color: #90a4ae; cursor: not-allowed; }
-        .btn-danger { background: #c0392b; }
-        .btn-danger:hover:not(:disabled) { background: #e74c3c; }
-        .btn-success { background: #27ae60; }
-        .btn-success:hover:not(:disabled) { background: #2ecc71; }
-        .btn-warn { background: #d35400; }
-        .btn-warn:hover:not(:disabled) { background: #e67e22; }
-        .btn-secondary { background: #455a64; }
-        .btn-secondary:hover:not(:disabled) { background: #607d8b; }
+        button:hover:not(:disabled) {
+            filter: brightness(1.14);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 12px rgba(52,152,219,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        button:active:not(:disabled) { transform: translateY(1px); }
+        button:disabled {
+            background: #2c3844;
+            border-color: #3b4a59;
+            color: #7f8c8d;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .btn-danger {
+            background: linear-gradient(180deg, #c0392b 0%, #78281f 100%);
+            border-color: rgba(231, 76, 60, 0.45);
+        }
+        .btn-danger:hover:not(:disabled) { box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 12px rgba(231,76,60,0.45); }
+        .btn-success {
+            background: linear-gradient(180deg, #27ae60 0%, #145a32 100%);
+            border-color: rgba(46, 204, 113, 0.45);
+        }
+        .btn-success:hover:not(:disabled) { box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 12px rgba(46,204,113,0.45); }
+        .btn-warn {
+            background: linear-gradient(180deg, #d68910 0%, #7e5109 100%);
+            border-color: rgba(243, 156, 18, 0.45);
+        }
+        .btn-warn:hover:not(:disabled) { box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 12px rgba(243,156,18,0.45); }
+        .btn-secondary {
+            background: linear-gradient(180deg, #455a64 0%, #263238 100%);
+            border-color: rgba(144, 164, 174, 0.3);
+        }
 
-        /* 首頁主選單按鈕 */
+        /* 首頁主選單與戰術徽章裝飾 */
+        .hero-emblem {
+            width: 84px;
+            height: 84px;
+            margin: 4px auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(212,175,55,0.18) 0%, rgba(15,20,25,0.8) 72%);
+            border: 1px solid var(--gold-dim);
+            border-radius: 50%;
+            box-shadow: 0 0 24px rgba(212,175,55,0.18), inset 0 0 12px rgba(0,0,0,0.6);
+        }
+        .hero-title {
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 6px;
+            background: linear-gradient(180deg, #ffffff 15%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+        .hero-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px auto 18px;
+            max-width: 320px;
+            color: #95a5a6;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+        .hero-divider::before, .hero-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+        }
         .home-menu {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
-            margin: 24px 0 10px;
+            margin: 20px 0 8px;
         }
         .home-btn {
-            width: 240px;
-            padding: 14px 20px;
+            width: 260px;
+            padding: 14px 22px;
             font-size: 17px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            letter-spacing: 1.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+            border-radius: 0;
         }
 
         /* 角色圖鑑卡片 */
@@ -93,19 +195,21 @@
             margin-top: 12px;
         }
         .codex-card {
-            background: #1c2833;
-            border: 1px solid #34495e;
+            background: linear-gradient(145deg, #162029 0%, #10171e 100%);
+            border: 1px solid #324454;
+            border-left: 3px solid var(--gold-accent);
             border-radius: 10px;
             padding: 16px;
             display: flex;
             gap: 16px;
             align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
         }
         .codex-avatar {
             width: 86px;
             height: 86px;
-            background: radial-gradient(circle, rgba(52,152,219,0.22) 0%, rgba(26,37,47,0.8) 75%);
-            border: 1px solid #2c3e50;
+            background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, rgba(15,20,25,0.9) 75%);
+            border: 1px solid #3c4f61;
             border-radius: 8px;
             display: flex;
             justify-content: center;
@@ -130,7 +234,7 @@
             margin-bottom: 8px;
         }
         .stat-badge {
-            background: #243342;
+            background: #1c2833;
             border: 1px solid #3d566e;
             border-radius: 4px;
             padding: 2px 8px;
@@ -147,15 +251,19 @@
         /* 選角卡片 */
         .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
         .char-card {
-            background: #1c2833;
+            background: linear-gradient(160deg, #18232d 0%, #11181f 100%);
             border: 2px solid #34495e;
             border-radius: 8px;
             padding: 14px;
             cursor: pointer;
             transition: all 0.15s;
         }
-        .char-card:hover { border-color: #3498db; }
-        .char-card.selected { border-color: #2ecc71; background: #1e382d; box-shadow: 0 0 12px rgba(46,204,113,0.35); }
+        .char-card:hover { border-color: #5dade2; transform: translateY(-2px); }
+        .char-card.selected {
+            border-color: var(--gold-accent);
+            background: linear-gradient(160deg, #1e312a 0%, #13221c 100%);
+            box-shadow: 0 0 16px rgba(212,175,55,0.3);
+        }
         .char-desc { font-size: 12.5px; color: #bdc3c7; line-height: 1.5; margin-top: 8px; }
         /* #endregion */
 
@@ -508,53 +616,70 @@
 </head>
 <body>
 
-    <!-- #region 【1-5：HTML 畫面結構 (首頁 / 大廳 / 圖鑑 / 選角 / 戰鬥)】 -->
+<!-- #region 【1-5：HTML 畫面結構 (首頁 / 大廳 / 圖鑑 / 選角 / 戰鬥)】 -->
     <!-- 首頁主選單 -->
     <div id="home-screen" class="screen card">
-        <h1 style="font-size:28px; margin-bottom:8px;">⚔️ 雙人戰術戰棋</h1>
-        <p style="text-align:center; color:#bdc3c7; font-size:14px; margin-top:0;">戰爭迷霧 · 心理博弈 · 雙人連線對決</p>
-        <div class="home-menu">
-            <button class="btn-success home-btn" onclick="LobbyController.goToLobby()">⚔️ 開始遊戲</button>
-            <button class="home-btn" onclick="LobbyController.openCodex()">📖 角色圖鑑</button>
+        <div class="hero-emblem">
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="27" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.75"/>
+                <path d="M16 48L46 18M46 18H36M46 18V28" stroke="#ecf0f1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M48 48L18 18M18 18H28M18 18V28" stroke="#d4af37" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polygon points="32,8 35,14 29,14" fill="#d4af37"/>
+                <polygon points="32,56 35,50 29,50" fill="#d4af37"/>
+            </svg>
         </div>
+        <h1 class="hero-title">雙人戰術戰棋</h1>
+        <div class="hero-divider">戰爭迷霧 · 心理博弈</div>
+        <div class="home-menu">
+            <button class="btn-success home-btn" onclick="LobbyController.goToLobby()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                進入戰場
+            </button>
+            <button class="btn-warn home-btn" onclick="LobbyController.openCodex()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                英雄典籍
+            </button>
+        </div>
+        <p style="text-align:center; color:#6c7a89; font-size:12px; margin-top:18px; margin-bottom:0; letter-spacing:1px;">TACTICAL FOG OF WAR · DUEL EDITION</p>
     </div>
 
     <!-- 房間大廳畫面 -->
     <div id="lobby-screen" class="screen card hidden">
-        <h2>🚪 加入對戰房間</h2>
+        <h2 style="color:#f1c40f;">戰場集結大廳</h2>
+        <div class="hero-divider">輸入暗號以開啟對決</div>
         <div class="row">
-            <input type="text" id="room-input" placeholder="輸入房間代碼 (例: 1234)" value="1234">
+            <input type="text" id="room-input" placeholder="房間代碼 (例: 1234)" value="1234">
         </div>
         <div class="row">
-            <button onclick="LobbyController.joinRoom('p1')">我是玩家 1 (藍方)</button>
-            <button class="btn-danger" onclick="LobbyController.joinRoom('p2')">我是玩家 2 (紅方)</button>
+            <button onclick="LobbyController.joinRoom('p1')">加入藍方陣營 (P1)</button>
+            <button class="btn-danger" onclick="LobbyController.joinRoom('p2')">加入紅方陣營 (P2)</button>
         </div>
-        <p id="lobby-msg" style="text-align:center; color:#bdc3c7; font-size:13px;">請兩位玩家輸入相同房號並分別選擇 P1 / P2</p>
-        <div class="row" style="margin-top:16px;">
-            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回首頁</button>
+        <p id="lobby-msg" style="text-align:center; color:#95a5a6; font-size:13px;">雙方輸入相同房號並分別選擇藍方 / 紅方陣營</p>
+        <div class="row" style="margin-top:18px;">
+            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回主選單</button>
         </div>
     </div>
 
     <!-- 角色圖鑑畫面 -->
     <div id="codex-screen" class="screen card hidden">
-        <h2>📖 角色圖鑑</h2>
-        <p style="text-align:center; color:#95a5a6; font-size:13px; margin-top:-6px;">檢視所有參戰角色的數值、視野範圍與專屬技能機制</p>
+        <h2 style="color:#f1c40f;">英雄典籍</h2>
+        <p style="text-align:center; color:#95a5a6; font-size:13px; margin-top:-6px;">檢視參戰英雄的基礎數值、視野範圍與專屬技能機制</p>
         <div id="codex-list" class="codex-grid"></div>
         <div class="row" style="margin-top:18px;">
-            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回首頁</button>
+            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回主選單</button>
         </div>
     </div>
 
     <!-- 選角畫面 -->
     <div id="select-screen" class="screen card hidden">
-        <h2 id="select-title">選擇出戰角色</h2>
+        <h2 id="select-title" style="color:#f1c40f;">選擇出戰英雄</h2>
         <div id="char-list" class="char-grid"></div>
         <div class="row" style="margin-top:16px;">
-            <button id="btn-confirm-char" class="btn-success" onclick="LobbyController.confirmCharacter()">鎖定角色並準備</button>
+            <button id="btn-confirm-char" class="btn-success" onclick="LobbyController.confirmCharacter()">鎖定英雄並備戰</button>
             <button class="btn-warn" onclick="LobbyController.resetRoom()">重置房間</button>
             <button class="btn-secondary" onclick="LobbyController.backToHome()">離開房間</button>
         </div>
-        <p id="select-status" style="text-align:center; color:#f1c40f; font-size:14px;">等待選擇角色...</p>
+        <p id="select-status" style="text-align:center; color:#f1c40f; font-size:14px;">等待選擇英雄...</p>
     </div>
 
     <!-- 戰鬥畫面 -->
@@ -564,7 +689,7 @@
                 <span id="turn-indicator">等待中...</span>
                 <div>
                     <span id="turn-count">第 1 回合</span>
-                    <button id="btn-mute" onclick="this.innerText = SoundFX.toggleMute() ? '🔇 靜音' : '🔊 音效';" style="background:#34495e; color:#ecf0f1; border:1px solid #546e7a; border-radius:4px; padding:2px 8px; font-size:12px; cursor:pointer; margin-left:8px;">🔊 音效</button>
+                    <button id="btn-mute" onclick="this.innerText = SoundFX.toggleMute() ? '🔇 靜音' : '🔊 音效';" style="background:#263238; color:#ecf0f1; border:1px solid #455a64; border-radius:4px; padding:3px 9px; font-size:12px; cursor:pointer; margin-left:8px;">🔊 音效</button>
                 </div>
             </div>
             <div class="players-hp-grid">
