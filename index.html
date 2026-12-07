@@ -1648,8 +1648,18 @@ const BoardRenderer = (() => {
         }
         updateUI();
 
+        // 迷霧特效過濾：只有「自己回合操作」或「特效位置在己方視野/顯形範圍內」才播放特效，防止迷霧內移動或揮空洩漏座標
         if (gameState.lastFx) {
-            BattleFX.playFxEvent(gameState.lastFx);
+            const fx = gameState.lastFx;
+            const fxInVision =
+                gameState.isGameOver ||
+                isMyTurn ||
+                GameUtils.isCellInBaseVision(me, fx.r, fx.c) ||
+                (enemy.r === fx.r && enemy.c === fx.c && GameUtils.isEnemyForceRevealed(enemy));
+
+            if (fxInVision) {
+                BattleFX.playFxEvent(fx);
+            }
         }
     }
 
@@ -1686,13 +1696,19 @@ const BattleController = (() => {
         const enemy = gameState.players[enemyKey];
         const dist = GameUtils.getDistance(active.r, active.c, r, c);
 
-        // 1. 移動
+        // 1. 移動（完全隱藏座標，避免破壞戰爭迷霧）
         if (currentAction === "move" && !gameState.hasMoved) {
             if (dist > 0 && dist <= active.moveRange && !GameUtils.isCellOccupied(gameState, r, c)) {
                 active.r = r;
                 active.c = c;
                 gameState.hasMoved = true;
-                gameState.log = `${active.playerLabel} 移動至 (${r + 1}, ${c + 1})。`;
+
+                // 判斷移動後是否暴露在對手視野中
+                const visibleToEnemy = GameUtils.canSeeEnemy(enemy, active);
+                gameState.log = visibleToEnemy
+                    ? `👣 ${active.playerLabel} 在視野內進行了移動。`
+                    : `🌫️ ${active.playerLabel} 潛入了迷霧之中...`;
+
                 gameState.lastFx = BattleFX.createFx("move", r, c, 0);
                 currentAction = null;
                 renderBoard();
@@ -1701,7 +1717,7 @@ const BattleController = (() => {
             return;
         }
 
-        // 2. 普攻
+        // 2. 普攻（揮空時隱藏目標座標）
         if (currentAction === "attack" && !gameState.hasActed) {
             if (dist > 0 && dist <= active.atkRange) {
                 gameState.hasActed = true;
@@ -1710,11 +1726,11 @@ const BattleController = (() => {
                 if (enemy.r === r && enemy.c === c && GameUtils.canSeeEnemy(active, enemy)) {
                     enemy.hp -= active.atkDmg;
                     let extraMsg = checkLavaHalfHpPassive(enemy);
-                    gameState.log = `${active.playerLabel} 發動普攻，命中 ${enemy.playerLabel} 造成 ${active.atkDmg} 傷害！${extraMsg}`;
+                    gameState.log = `⚔️ ${active.playerLabel} 發動普攻，命中 ${enemy.playerLabel} 造成 ${active.atkDmg} 傷害！${extraMsg}`;
                     gameState.lastFx = BattleFX.createFx("melee", r, c, active.atkDmg);
                     checkVictory(gameState, active, enemy);
                 } else {
-                    gameState.log = `${active.playerLabel} 朝 (${r + 1}, ${c + 1}) 揮空了！`;
+                    gameState.log = `💨 ${active.playerLabel} 發動了普攻，但揮空了！`;
                     gameState.lastFx = BattleFX.createFx("melee", r, c, 0);
                 }
                 renderBoard();
@@ -1758,7 +1774,7 @@ const BattleController = (() => {
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, active.skillDmg);
                             checkVictory(gameState, active, enemy);
                         } else {
-                            gameState.log = `${active.playerLabel} 的【穿甲狙擊】射偏了！`;
+                            gameState.log = `💨 ${active.playerLabel} 的【穿甲狙擊】射偏了！`;
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
                         }
                         renderBoard();
@@ -1773,11 +1789,11 @@ const BattleController = (() => {
                             enemy.hp -= active.blindDmg;
                             enemy.revealedTurns = 1;
                             let extraMsg = checkLavaHalfHpPassive(enemy);
-                            gameState.log = `💥 神準！【盲狙】跨越迷霧命中 (${r + 1}, ${c + 1}) 的 ${enemy.playerLabel}，造成 ${active.blindDmg} 傷害並使其顯形！${extraMsg}`;
+                            gameState.log = `💥 神準！【盲狙】跨越迷霧命中 ${enemy.playerLabel}，造成 ${active.blindDmg} 傷害並使其顯形！${extraMsg}`;
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, active.blindDmg);
                             checkVictory(gameState, active, enemy);
                         } else {
-                            gameState.log = `💨 ${active.playerLabel} 朝迷霧中的 (${r + 1}, ${c + 1}) 發動【盲狙】，但沒有命中任何目標。`;
+                            gameState.log = `💨 ${active.playerLabel} 朝迷霧深處發動了【盲狙】，但沒有命中任何目標。`;
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
                         }
                         renderBoard();
@@ -1860,7 +1876,6 @@ const BattleController = (() => {
     return { getCurrentAction, selectAction, handleCellClick, endTurn };
 })();
 // #endregion
-
 
 
 </script>
