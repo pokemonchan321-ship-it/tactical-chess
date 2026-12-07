@@ -1,4 +1,3 @@
-<!-- #region 【第 1 塊：HTML 介面骨架與 CSS 樣式】 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -6,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>雙人戰術戰棋</title>
     <style>
+        /* #region 【1-1：全域基礎樣式、按鈕與首頁/圖鑑/選角卡片】 */
         :root {
             --cell-size: 74px;
             --bg-dark: #1b2631;
@@ -157,8 +157,9 @@
         .char-card:hover { border-color: #3498db; }
         .char-card.selected { border-color: #2ecc71; background: #1e382d; box-shadow: 0 0 12px rgba(46,204,113,0.35); }
         .char-desc { font-size: 12.5px; color: #bdc3c7; line-height: 1.5; margin-top: 8px; }
+        /* #endregion */
 
-        /* 戰鬥狀態列與視覺化血條 */
+        /* #region 【1-2：戰鬥狀態列、血條溫度條與棋盤迷霧樣式】 */
         .status-bar {
             background: var(--panel-bg);
             border: 1px solid var(--border-color);
@@ -297,8 +298,9 @@
             text-align: center;
             min-height: 40px;
         }
+        /* #endregion */
 
-        /* 戰鬥視覺特效動畫 */
+        /* #region 【1-3：戰鬥視覺特效 CSS 動畫】 */
         @keyframes board-shake {
             0%, 100% { transform: translate(0, 0); }
             20% { transform: translate(-5px, 3px); }
@@ -432,8 +434,9 @@
             75% { filter: brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(-2px); }
         }
         .fx-unit-hit { animation: hit-blink 0.4s ease-in-out; }
+        /* #endregion */
 
-        /* 📱 手機螢幕自適應排版 (RWD 加強版) */
+        /* #region 【1-4：手機螢幕自適應排版 (RWD)】 */
         @media (max-width: 768px) {
             :root {
                 --cell-size: calc((100vw - 54px) / 6) !important;
@@ -500,10 +503,12 @@
                 word-break: break-word;
             }
         }
+        /* #endregion */
     </style>
 </head>
 <body>
 
+    <!-- #region 【1-5：HTML 畫面結構 (首頁 / 大廳 / 圖鑑 / 選角 / 戰鬥)】 -->
     <!-- 首頁主選單 -->
     <div id="home-screen" class="screen card">
         <h1 style="font-size:28px; margin-bottom:8px;">⚔️ 雙人戰術戰棋</h1>
@@ -582,9 +587,11 @@
 
         <div class="log-box" id="battle-log">戰鬥準備中...</div>
     </div>
-<!-- #endregion -->
+    <!-- #endregion -->
+
 <script>
-// #region 【第 2 塊：地圖大小、像素角色立繪與角色資料庫】
+
+// #region 【2-1：像素角色立繪去背與渲染快取】
 const cleanedImageCache = {};
 
 function processCharSprite(charId, src) {
@@ -724,7 +731,9 @@ function getCharImageHtml(charId, size = 66) {
         <div style="font-weight:bold; font-size:13px; color:#fff; text-shadow: 1px 1px 2px #000;">${charShortName}</div>
     </div>`;
 }
+// #endregion
 
+// #region 【2-2：地圖大小與角色數值資料庫】
 function getGameConfig() {
     return {
         ROWS: 6,
@@ -823,7 +832,7 @@ const GameUtils = (() => {
 })();
 // #endregion
 
-// #region 【第 4 塊：8-bit 合成音效引擎 (SoundFX) 與戰鬥視覺特效 (BattleFX)】
+// #region 【4-1：8-bit 合成音效引擎 (SoundFX)】
 const SoundFX = (() => {
     let audioCtx = null;
     let isMuted = false;
@@ -934,7 +943,9 @@ const SoundFX = (() => {
         }
     };
 })();
+// #endregion
 
+// #region 【4-2：戰鬥視覺特效與迷霧視野防洩漏 (BattleFX)】
 const BattleFX = (() => {
     let lastPlayedFxId = 0;
 
@@ -1081,7 +1092,7 @@ const BattleFX = (() => {
 })();
 // #endregion
 
-// #region 【第 5 塊：雲端與區網通用連線同步引擎 (NetworkEngine)】
+// #region 【5-1：房間初始狀態與伺服器讀寫 (NetworkEngine 前半)】
 const NetworkEngine = (() => {
     let roomId = null;
     let myRole = null;
@@ -1109,6 +1120,10 @@ const NetworkEngine = (() => {
             hasActed: false,
             isGameOver: false,
             log: "等待雙方玩家鎖定角色...",
+            logs: {
+                p1: "等待雙方玩家鎖定角色...",
+                p2: "等待雙方玩家鎖定角色..."
+            },
             lastFx: null,
             selections: {
                 p1: { charId: "lava_giant", ready: false },
@@ -1170,7 +1185,9 @@ const NetworkEngine = (() => {
             isSyncing = false;
         }
     }
+// #endregion
 
+// #region 【5-2：防回滾雲端輪詢同步 (NetworkEngine 後半)】
     function startPolling(onUpdateCallback) {
         stopPolling();
         pollTimer = setInterval(async () => {
@@ -1233,7 +1250,7 @@ const NetworkEngine = (() => {
 })();
 // #endregion
 
-// #region 【第 6 塊：大廳加入、圖鑑與選角控制器 (LobbyController)】
+// #region 【6-1：畫面切換與角色圖鑑渲染 (LobbyController 前半)】
 const LobbyController = (() => {
     let selectedCharId = "lava_giant";
 
@@ -1293,7 +1310,9 @@ const LobbyController = (() => {
         renderCodex();
         showScreen("codex-screen");
     }
+// #endregion
 
+// #region 【6-2：房間加入、選角與開局初始化 (LobbyController 後半)】
     function buildUnitFromChar(charId, role, r, c) {
         const base = CHARACTERS[charId];
         return {
@@ -1403,7 +1422,9 @@ const LobbyController = (() => {
                 state.players.p1.temp += 1;
                 startLogs.push("玩家 1 (藍方) 回合開始獲得 1 層溫度 (目前 1 層)");
             }
-            state.log = startLogs.join(" ｜ ");
+            const startMsg = startLogs.join(" ｜ ");
+            state.log = startMsg;
+            state.logs = { p1: startMsg, p2: startMsg };
         }
 
         await NetworkEngine.syncState();
@@ -1425,7 +1446,7 @@ const LobbyController = (() => {
 })();
 // #endregion
 
-// #region 【第 7 塊：棋盤渲染與狀態列 UI 更新】
+// #region 【7-1：狀態列 UI 與血條/溫度條更新 (BoardRenderer 前半)】
 const BoardRenderer = (() => {
     const boardElement = document.getElementById("game-board");
     const btnMove = document.getElementById("btn-move");
@@ -1505,7 +1526,9 @@ const BoardRenderer = (() => {
         document.getElementById("turn-count").innerText = `第 ${gameState.turnNumber} 回合`;
         document.getElementById("p1-status").innerHTML = formatPlayerStatus("P1", gameState.players.p1, myRole === "p1" || enemyVisible);
         document.getElementById("p2-status").innerHTML = formatPlayerStatus("P2", gameState.players.p2, myRole === "p2" || enemyVisible);
-        document.getElementById("battle-log").innerText = gameState.log;
+
+        const myLog = (gameState.logs && gameState.logs[myRole]) ? gameState.logs[myRole] : (gameState.log || "");
+        document.getElementById("battle-log").innerText = myLog;
 
         btnMove.disabled = !isMyTurn || gameState.hasMoved || gameState.isGameOver;
         btnAttack.disabled = !isMyTurn || gameState.hasActed || gameState.isGameOver;
@@ -1529,7 +1552,9 @@ const BoardRenderer = (() => {
         }
         btnEndTurn.disabled = !isMyTurn || gameState.isGameOver;
     }
+// #endregion
 
+// #region 【7-2：棋盤格子繪製、迷霧遮罩與範圍高亮 (BoardRenderer 後半)】
     function updateAoePreview(hoverR, hoverC) {
         const gameState = NetworkEngine.getState();
         const myRole = NetworkEngine.getMyRole();
@@ -1668,12 +1693,25 @@ const BoardRenderer = (() => {
 const renderBoard = BoardRenderer.renderBoard;
 // #endregion
 
-// #region 【第 8 塊：戰鬥操作控制器與回合結算邏輯】
+// #region 【8-1：雙視角播報工具、移動與普攻判定 (BattleController 前段)】
 const BattleController = (() => {
     let currentAction = null;
 
     function getCurrentAction() {
         return currentAction;
+    }
+
+    function setDualLog(gameState, p1Msg, p2Msg) {
+        gameState.logs = { p1: p1Msg, p2: p2Msg };
+        gameState.log = p1Msg;
+    }
+
+    function setRoleLog(gameState, actorRole, actorMsg, observerMsg) {
+        if (actorRole === "p1") {
+            setDualLog(gameState, actorMsg, observerMsg);
+        } else {
+            setDualLog(gameState, observerMsg, actorMsg);
+        }
     }
 
     function selectAction(action) {
@@ -1696,19 +1734,20 @@ const BattleController = (() => {
         const enemy = gameState.players[enemyKey];
         const dist = GameUtils.getDistance(active.r, active.c, r, c);
 
-        // 1. 移動（完全隱藏座標，避免破壞戰爭迷霧）
+        // 1. 移動（雙視角完全獨立：自己永遠只知道自己移動了；對手依視野決定看到「視野內移動」或「迷霧移動」）
         if (currentAction === "move" && !gameState.hasMoved) {
             if (dist > 0 && dist <= active.moveRange && !GameUtils.isCellOccupied(gameState, r, c)) {
                 active.r = r;
                 active.c = c;
                 gameState.hasMoved = true;
 
-                // 判斷移動後是否暴露在對手視野中
                 const visibleToEnemy = GameUtils.canSeeEnemy(enemy, active);
-                gameState.log = visibleToEnemy
-                    ? `👣 ${active.playerLabel} 在視野內進行了移動。`
-                    : `🌫️ ${active.playerLabel} 潛入了迷霧之中...`;
+                const actorMsg = `👣 ${active.playerLabel} 移動至 (${r + 1}, ${c + 1})。`;
+                const observerMsg = visibleToEnemy
+                    ? `👁️ ${active.playerLabel} 在你的視野範圍內進行了移動！`
+                    : `🌫️ ${active.playerLabel} 在迷霧中進行了移動...`;
 
+                setRoleLog(gameState, myRole, actorMsg, observerMsg);
                 gameState.lastFx = BattleFX.createFx("move", r, c, 0);
                 currentAction = null;
                 renderBoard();
@@ -1717,7 +1756,7 @@ const BattleController = (() => {
             return;
         }
 
-        // 2. 普攻（揮空時隱藏目標座標）
+        // 2. 普攻
         if (currentAction === "attack" && !gameState.hasActed) {
             if (dist > 0 && dist <= active.atkRange) {
                 gameState.hasActed = true;
@@ -1726,11 +1765,17 @@ const BattleController = (() => {
                 if (enemy.r === r && enemy.c === c && GameUtils.canSeeEnemy(active, enemy)) {
                     enemy.hp -= active.atkDmg;
                     let extraMsg = checkLavaHalfHpPassive(enemy);
-                    gameState.log = `⚔️ ${active.playerLabel} 發動普攻，命中 ${enemy.playerLabel} 造成 ${active.atkDmg} 傷害！${extraMsg}`;
+                    const hitMsg = `⚔️ ${active.playerLabel} 發動普攻，命中 ${enemy.playerLabel} 造成 ${active.atkDmg} 傷害！${extraMsg}`;
+                    setRoleLog(gameState, myRole, hitMsg, hitMsg);
                     gameState.lastFx = BattleFX.createFx("melee", r, c, active.atkDmg);
                     checkVictory(gameState, active, enemy);
                 } else {
-                    gameState.log = `💨 ${active.playerLabel} 發動了普攻，但揮空了！`;
+                    const visibleToEnemy = GameUtils.canSeeEnemy(enemy, active);
+                    const actorMsg = `💨 ${active.playerLabel} 朝 (${r + 1}, ${c + 1}) 揮空了！`;
+                    const observerMsg = visibleToEnemy
+                        ? `💨 ${active.playerLabel} 發動了普攻，但揮空了！`
+                        : `🌫️ 迷霧中傳來了揮擊的風聲...`;
+                    setRoleLog(gameState, myRole, actorMsg, observerMsg);
                     gameState.lastFx = BattleFX.createFx("melee", r, c, 0);
                 }
                 renderBoard();
@@ -1738,8 +1783,9 @@ const BattleController = (() => {
             }
             return;
         }
+// #endregion
 
-        // 3. 技能
+// #region 【8-2：角色專屬技能結算 (熔岩爆裂 / 穿甲狙擊 / 盲狙)】
         if (currentAction === "skill" && !gameState.hasActed) {
             if (active.skillType === "lava_burst") {
                 if (active.temp >= active.skillCostTemp && dist > 0 && dist <= active.skillRange && enemy.r === r && enemy.c === c && GameUtils.canSeeEnemy(active, enemy)) {
@@ -1750,7 +1796,8 @@ const BattleController = (() => {
                     currentAction = null;
 
                     let extraMsg = checkLavaHalfHpPassive(enemy);
-                    gameState.log = `🔥 ${active.playerLabel} 施放【熔岩爆裂】3×3 範圍轟擊，造成 ${active.skillDmg} 傷害並附加 2 回合灼燒！${extraMsg}`;
+                    const burstMsg = `🔥 ${active.playerLabel} 施放【熔岩爆裂】3×3 範圍轟擊，造成 ${active.skillDmg} 傷害並附加 2 回合灼燒！${extraMsg}`;
+                    setRoleLog(gameState, myRole, burstMsg, burstMsg);
                     gameState.lastFx = BattleFX.createFx("lava_burst", r, c, active.skillDmg);
                     checkVictory(gameState, active, enemy);
                     renderBoard();
@@ -1770,11 +1817,17 @@ const BattleController = (() => {
                         if (enemy.r === r && enemy.c === c) {
                             enemy.hp -= active.skillDmg;
                             let extraMsg = checkLavaHalfHpPassive(enemy);
-                            gameState.log = `🎯 ${active.playerLabel} 施放【穿甲狙擊】精準命中 ${enemy.playerLabel}，造成 ${active.skillDmg} 傷害！${extraMsg}`;
+                            const snipeMsg = `🎯 ${active.playerLabel} 施放【穿甲狙擊】精準命中 ${enemy.playerLabel}，造成 ${active.skillDmg} 傷害！${extraMsg}`;
+                            setRoleLog(gameState, myRole, snipeMsg, snipeMsg);
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, active.skillDmg);
                             checkVictory(gameState, active, enemy);
                         } else {
-                            gameState.log = `💨 ${active.playerLabel} 的【穿甲狙擊】射偏了！`;
+                            const visibleToEnemy = GameUtils.canSeeEnemy(enemy, active);
+                            const actorMsg = `💨 ${active.playerLabel} 的【穿甲狙擊】射偏了！`;
+                            const observerMsg = visibleToEnemy
+                                ? `💨 ${active.playerLabel} 的【穿甲狙擊】射偏了！`
+                                : `🌫️ 迷霧中傳來了狙擊槍響，但沒有命中！`;
+                            setRoleLog(gameState, myRole, actorMsg, observerMsg);
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
                         }
                         renderBoard();
@@ -1789,11 +1842,15 @@ const BattleController = (() => {
                             enemy.hp -= active.blindDmg;
                             enemy.revealedTurns = 1;
                             let extraMsg = checkLavaHalfHpPassive(enemy);
-                            gameState.log = `💥 神準！【盲狙】跨越迷霧命中 ${enemy.playerLabel}，造成 ${active.blindDmg} 傷害並使其顯形！${extraMsg}`;
+                            const actorMsg = `💥 神準！【盲狙】跨越迷霧命中 (${r + 1}, ${c + 1}) 的 ${enemy.playerLabel}，造成 ${active.blindDmg} 傷害並使其顯形！${extraMsg}`;
+                            const observerMsg = `⚠️ 遭受到來自迷霧深處的【盲狙】命中，受到 ${active.blindDmg} 傷害並暴露了行蹤！${extraMsg}`;
+                            setRoleLog(gameState, myRole, actorMsg, observerMsg);
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, active.blindDmg);
                             checkVictory(gameState, active, enemy);
                         } else {
-                            gameState.log = `💨 ${active.playerLabel} 朝迷霧深處發動了【盲狙】，但沒有命中任何目標。`;
+                            const actorMsg = `💨 ${active.playerLabel} 朝迷霧中的 (${r + 1}, ${c + 1}) 發動【盲狙】，但沒有命中任何目標。`;
+                            const observerMsg = `🌫️ 迷霧深處傳來了狙擊槍響，但沒有命中任何目標！`;
+                            setRoleLog(gameState, myRole, actorMsg, observerMsg);
                             gameState.lastFx = BattleFX.createFx("snipe", r, c, 0);
                         }
                         renderBoard();
@@ -1803,7 +1860,9 @@ const BattleController = (() => {
             }
         }
     }
+// #endregion
 
+// #region 【8-3：被動覺醒、勝負判定與結束回合結算 (BattleController 末段)】
     function checkLavaHalfHpPassive(target) {
         if (target.id === "lava_giant" && !target.halfHpTriggered && target.hp > 0 && target.hp < target.maxHp / 2) {
             target.halfHpTriggered = true;
@@ -1817,7 +1876,12 @@ const BattleController = (() => {
         if (defender.hp <= 0) {
             defender.hp = 0;
             gameState.isGameOver = true;
-            gameState.log += ` 🏆 ${attacker.playerLabel} 擊敗對手獲得最終勝利！`;
+            const winSuffix = ` 🏆 ${attacker.playerLabel} 擊敗對手獲得最終勝利！`;
+            if (gameState.logs) {
+                gameState.logs.p1 += winSuffix;
+                gameState.logs.p2 += winSuffix;
+            }
+            gameState.log += winSuffix;
         }
     }
 
@@ -1836,39 +1900,40 @@ const BattleController = (() => {
         gameState.hasMoved = false;
         gameState.hasActed = false;
 
-        let turnLogs = [`輪到 ${nextPlayer.playerLabel} 行動。`];
+        let sharedLogs = [`輪到 ${nextPlayer.playerLabel} 行動。`];
 
         if (nextPlayer.skillCd > 0) nextPlayer.skillCd -= 1;
         if (nextPlayer.revealedTurns > 0) nextPlayer.revealedTurns -= 1;
 
         if (nextPlayer.id === "lava_giant") {
             nextPlayer.temp += 1;
-            turnLogs.push(`回合開始溫度 +1 (目前 ${nextPlayer.temp} 層)。`);
+            sharedLogs.push(`回合開始溫度 +1 (目前 ${nextPlayer.temp} 層)。`);
         }
 
         if (nextPlayer.burnTurns > 0) {
             nextPlayer.hp -= 50;
             nextPlayer.burnTurns -= 1;
-            turnLogs.push(`🔥 受到灼燒傷害 50 點！(剩餘 ${nextPlayer.burnTurns} 回合)`);
+            sharedLogs.push(`🔥 受到灼燒傷害 50 點！(剩餘 ${nextPlayer.burnTurns} 回合)`);
             gameState.lastFx = BattleFX.createFx("burn_tick", nextPlayer.r, nextPlayer.c, 50);
 
             if (prevPlayer.id === "lava_giant") {
                 prevPlayer.temp += 1;
-                turnLogs.push(`${prevPlayer.playerLabel} 吸收灼燒熱能，溫度 +1！`);
+                sharedLogs.push(`${prevPlayer.playerLabel} 吸收灼燒熱能，溫度 +1！`);
             }
             const passiveMsg = checkLavaHalfHpPassive(nextPlayer);
-            if (passiveMsg) turnLogs.push(passiveMsg);
+            if (passiveMsg) sharedLogs.push(passiveMsg);
 
             if (nextPlayer.hp <= 0) {
                 nextPlayer.hp = 0;
                 gameState.isGameOver = true;
-                turnLogs.push(`🏆 ${prevPlayer.playerLabel} 獲得最終勝利！`);
+                sharedLogs.push(`🏆 ${prevPlayer.playerLabel} 獲得最終勝利！`);
             }
         } else {
             SoundFX.turnStart();
         }
 
-        gameState.log = turnLogs.join(" ");
+        const turnText = sharedLogs.join(" ");
+        setDualLog(gameState, turnText, turnText);
         renderBoard();
         await NetworkEngine.syncState();
     }
@@ -1876,7 +1941,6 @@ const BattleController = (() => {
     return { getCurrentAction, selectAction, handleCellClick, endTurn };
 })();
 // #endregion
-
 
 </script>
 </body>
