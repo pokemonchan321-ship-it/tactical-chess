@@ -43,7 +43,8 @@ app.post("/api/room/:roomId", (req, res) => {
 app.get("/char-img/:id", (req, res) => {
     const fileMap = {
         lava_giant: "lava_giant.jpg",
-        sniper: "sniper.jpg"
+        sniper: "sniper.jpg",
+        skill_lava_burst: "skill_lava_burst.jpeg"
     };
     const fileName = fileMap[req.params.id];
     if (!fileName) return res.status(404).end();

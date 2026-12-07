@@ -1612,7 +1612,9 @@ const LobbyController = (() => {
         const visionText = ch.visionType === "cross"
             ? `十字 ${ch.visionRange} 格`
             : `菱形 ${ch.visionRange} 格`;
-        const skillIcon = ch.id === "lava_giant" ? "🔥" : "🎯";
+        const skillIconHtml = ch.id === "lava_giant"
+            ? `<img src="/char-img/skill_lava_burst" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block;">`
+            : `<span style="font-size:24px;">🎯</span>`;
         const roleTag = ch.id === "lava_giant" ? "前排重裝 · 範圍灼燒" : "遠程狙擊 · 迷霧獵手";
 
         document.getElementById("codex-overview-view").classList.add("hidden");
@@ -1634,7 +1636,7 @@ const LobbyController = (() => {
 
             <div class="detail-info-panel">
                 <div class="detail-skill-header">
-                    <div class="detail-skill-icon">${skillIcon}</div>
+                    <div class="detail-skill-icon" style="overflow:hidden; padding:0;">${skillIconHtml}</div>
                     <div>
                         <div style="font-size:17px; font-weight:900; color:#3e2723;">${ch.skillName}</div>
                         <div style="font-size:12.5px; color:#795548; font-weight:bold;">專屬主動戰技</div>
