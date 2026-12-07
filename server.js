@@ -40,15 +40,15 @@ app.post("/api/room/:roomId", (req, res) => {
     res.json({ ok: true });
 });
 
-// 角色像素立繪與技能圖示路由（自動兼容 .jpg / .jpeg / .png）
+// 角色像素立繪與技能圖示路由（自動兼容所有副檔名與大小寫）
 app.get("/char-img/:id", (req, res) => {
     const safeId = req.params.id.replace(/[^a-zA-Z0-9_-]/g, "");
-    const exts = [".jpg", ".jpeg", ".png"];
-    for (const ext of exts) {
-        const imgPath = path.join(__dirname, "images", safeId + ext);
-        if (fs.existsSync(imgPath)) return res.sendFile(imgPath);
-        const rootPath = path.join(__dirname, safeId + ext);
-        if (fs.existsSync(rootPath)) return res.sendFile(rootPath);
+    const searchDirs = [path.join(__dirname, "images"), __dirname];
+    for (const dir of searchDirs) {
+        if (!fs.existsSync(dir)) continue;
+        const files = fs.readdirSync(dir);
+        const match = files.find(f => path.parse(f).name.toLowerCase() === safeId.toLowerCase());
+        if (match) return res.sendFile(path.join(dir, match));
     }
     res.status(404).end();
 });
