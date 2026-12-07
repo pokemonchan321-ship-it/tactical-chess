@@ -13,6 +13,9 @@
             --border-color: #2f3e4d;
             --gold-accent: #d4af37;
             --gold-dim: rgba(212, 175, 55, 0.28);
+            --scroll-bg: #f6efe2;
+            --scroll-border: #8d6e53;
+            --scroll-ink: #3e2723;
         }
         * { box-sizing: border-box; user-select: none; }
         body {
@@ -44,7 +47,6 @@
             margin-bottom: 14px;
             overflow: hidden;
         }
-        /* 卡片四角暗金戰術裝飾線 */
         .card::before, .card::after {
             content: "";
             position: absolute;
@@ -188,65 +190,248 @@
             border-radius: 0;
         }
 
-        /* 角色圖鑑卡片 */
+        /* 📖 卷軸畫像式圖鑑系統 (參考手遊英雄畫像排版) */
+        .codex-shell {
+            background: #5c4636;
+            border: 3px solid #3d2c20;
+            border-radius: 16px;
+            padding: 10px 8px 8px;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.7);
+            margin-bottom: 14px;
+        }
+        .codex-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 0 8px;
+            margin-bottom: -2px;
+            position: relative;
+            z-index: 2;
+        }
+        .codex-tab {
+            background: var(--scroll-bg);
+            color: var(--scroll-ink);
+            font-weight: 900;
+            font-size: 15px;
+            padding: 8px 22px;
+            border-radius: 10px 10px 0 0;
+            border: 2px solid #3d2c20;
+            border-bottom: none;
+            box-shadow: inset 0 2px 0 #fff;
+        }
+        .codex-body {
+            background: var(--scroll-bg);
+            border: 2px solid #3d2c20;
+            border-radius: 12px;
+            padding: 18px 16px 20px;
+            color: var(--scroll-ink);
+            box-shadow: inset 0 0 18px rgba(139, 110, 83, 0.22);
+        }
+        .codex-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ede1ce;
+            border: 1.5px solid #c5b093;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #5d4037;
+            margin-bottom: 16px;
+        }
         .codex-grid {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-            margin-top: 12px;
-        }
-        .codex-card {
-            background: linear-gradient(145deg, #162029 0%, #10171e 100%);
-            border: 1px solid #324454;
-            border-left: 3px solid var(--gold-accent);
-            border-radius: 10px;
-            padding: 16px;
-            display: flex;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 16px;
-            align-items: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+            justify-items: center;
         }
-        .codex-avatar {
-            width: 86px;
-            height: 86px;
-            background: radial-gradient(circle, rgba(212,175,55,0.16) 0%, rgba(15,20,25,0.9) 75%);
-            border: 1px solid #3c4f61;
-            border-radius: 8px;
+        /* 直立捲軸卡片 */
+        .scroll-card {
+            width: 100%;
+            max-width: 185px;
+            background: linear-gradient(180deg, #fffdf9 0%, #f3e7d3 100%);
+            border: 2px solid #6d4c3d;
+            border-radius: 4px;
+            padding: 14px 8px 12px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 5px 12px rgba(62, 39, 35, 0.25);
+            transition: transform 0.16s, box-shadow 0.16s;
+        }
+        .scroll-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(62, 39, 35, 0.38);
+        }
+        /* 上下捲軸木軸裝飾 */
+        .scroll-card::before, .scroll-card::after {
+            content: "";
+            position: absolute;
+            left: -6px;
+            right: -6px;
+            height: 7px;
+            background: linear-gradient(90deg, #5d4037 0%, #a1887f 20%, #d7ccc8 50%, #a1887f 80%, #5d4037 100%);
+            border: 1.5px solid #3e2723;
+            border-radius: 3px;
+        }
+        .scroll-card::before { top: -4px; }
+        .scroll-card::after { bottom: -4px; }
+
+        .scroll-name-banner {
+            background: linear-gradient(180deg, #d84315 0%, #bf360c 100%);
+            color: #fff8e1;
+            font-weight: 900;
+            font-size: 14px;
+            padding: 3px 14px;
+            border-radius: 3px;
+            border: 1px solid #870000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .scroll-portrait-box {
+            width: 118px;
+            height: 124px;
+            background: radial-gradient(circle, rgba(215, 195, 165, 0.45) 0%, rgba(243, 231, 211, 0) 75%);
             display: flex;
             justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
+            align-items: flex-end;
+            margin-bottom: 8px;
         }
-        .codex-info { flex: 1; }
-        .codex-title {
-            font-size: 18px;
+        .scroll-tap-hint {
+            font-size: 11.5px;
             font-weight: bold;
+            color: #795548;
+            background: #e6d6be;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+
+        /* 英雄詳情展示頁 (參考圖二) */
+        .detail-stage {
+            position: relative;
+            background: radial-gradient(circle at 50% 45%, #5b9a8b 0%, #3d7068 65%, #2a524c 100%);
+            background-image:
+                linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px),
+                radial-gradient(circle at 50% 45%, #5b9a8b 0%, #2a524c 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+            border: 2px solid #23423d;
+            border-radius: 12px;
+            padding: 16px 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
+        }
+        .detail-hero-name {
+            background: rgba(24, 46, 42, 0.72);
             color: #fff;
+            font-size: 19px;
+            font-weight: 900;
+            padding: 4px 22px;
+            border-radius: 6px;
+            letter-spacing: 1.5px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 6px;
+        }
+        .detail-role-tag {
+            background: linear-gradient(180deg, #f39c12 0%, #d35400 100%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 12px;
+            border-radius: 4px;
+            border: 1px solid #7e5109;
             margin-bottom: 8px;
+        }
+        .detail-stage-row {
+            width: 100%;
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 4px 6px;
         }
-        .stat-badges {
+        .detail-nav-arrow {
+            width: 38px;
+            height: 44px;
+            padding: 0;
+            background: linear-gradient(180deg, #ffd54f 0%, #ffb300 100%);
+            border: 2px solid #5d4037;
+            border-radius: 8px;
+            color: #4e342e;
+            font-size: 18px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+        }
+        .detail-info-panel {
+            background: #fdf8ef;
+            border: 2px solid #8d6e53;
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--scroll-ink);
+        }
+        .detail-skill-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1.5px dashed #d7c4a9;
+            margin-bottom: 10px;
+        }
+        .detail-skill-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #d84315 0%, #ff8f00 100%);
+            border: 2px solid #5d4037;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 8px rgba(255,255,255,0.4);
+        }
+        .detail-stats-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #4e342e;
+            margin-bottom: 10px;
         }
-        .stat-badge {
-            background: #1c2833;
-            border: 1px solid #3d566e;
-            border-radius: 4px;
-            padding: 2px 8px;
-            font-size: 12px;
-            color: #ecf0f1;
-            font-weight: bold;
+        .detail-stat-item {
+            background: #efe3cf;
+            padding: 3px 10px;
+            border-radius: 5px;
+            border: 1px solid #d5c1a3;
         }
-        .codex-desc {
-            font-size: 13px;
-            color: #bdc3c7;
-            line-height: 1.55;
+        .detail-desc-text {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: #3e2723;
+            margin-bottom: 10px;
+        }
+        .detail-bottom-bar {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 12px;
+        }
+        .detail-back-btn {
+            background: linear-gradient(180deg, #aed581 0%, #7cb342 100%);
+            border: 2px solid #33691e;
+            color: #1b3b0e;
+            font-size: 16px;
+            font-weight: 900;
+            padding: 8px 18px;
+            border-radius: 8px;
         }
 
         /* 選角卡片 */
@@ -661,13 +846,28 @@
         </div>
     </div>
 
-    <!-- 角色圖鑑畫面 -->
-    <div id="codex-screen" class="screen card hidden">
-        <h2 style="color:#f1c40f;">英雄典籍</h2>
-        <p style="text-align:center; color:#95a5a6; font-size:13px; margin-top:-6px;">檢視參戰英雄的基礎數值、視野範圍與專屬技能機制</p>
-        <div id="codex-list" class="codex-grid"></div>
-        <div class="row" style="margin-top:18px;">
-            <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回主選單</button>
+    <!-- 角色圖鑑畫面 (卷軸畫像總覽 + 英雄詳情頁) -->
+    <div id="codex-screen" class="screen hidden">
+        <!-- 1. 畫像總覽頁 -->
+        <div id="codex-overview-view" class="codex-shell">
+            <div class="codex-tabs">
+                <div class="codex-tab">英雄畫像</div>
+            </div>
+            <div class="codex-body">
+                <div class="codex-header-bar">
+                    <span>點擊畫軸檢視英雄詳情</span>
+                    <span id="codex-count-label">已收錄 (2/2)</span>
+                </div>
+                <div id="codex-list" class="codex-grid"></div>
+            </div>
+            <div class="row" style="margin-top:12px; margin-bottom:4px;">
+                <button class="btn-secondary" onclick="LobbyController.backToHome()">← 返回主選單</button>
+            </div>
+        </div>
+
+        <!-- 2. 英雄詳情展示頁 -->
+        <div id="codex-detail-view" class="codex-shell hidden">
+            <div id="codex-detail-content"></div>
         </div>
     </div>
 
@@ -714,7 +914,6 @@
         <div class="log-box" id="battle-log">戰鬥準備中...</div>
     </div>
     <!-- #endregion -->
-
 <script>
 
 // #region 【2-1：像素角色立繪去背與渲染快取】
@@ -1379,6 +1578,7 @@ const NetworkEngine = (() => {
 // #region 【6-1：畫面切換與角色圖鑑渲染 (LobbyController 前半)】
 const LobbyController = (() => {
     let selectedCharId = "lava_giant";
+    let currentCodexIndex = 0;
 
     function showScreen(screenId) {
         ["home-screen", "lobby-screen", "codex-screen", "select-screen", "battle-screen"].forEach(id => {
@@ -1397,42 +1597,110 @@ const LobbyController = (() => {
         showScreen("home-screen");
     }
 
+    function showCodexOverview() {
+        document.getElementById("codex-overview-view").classList.remove("hidden");
+        document.getElementById("codex-detail-view").classList.add("hidden");
+    }
+
+    function openCodexDetail(index) {
+        const chars = Object.values(CHARACTERS);
+        if (!chars.length) return;
+        SoundFX.click();
+        currentCodexIndex = (index + chars.length) % chars.length;
+        const ch = chars[currentCodexIndex];
+
+        const visionText = ch.visionType === "cross"
+            ? `十字 ${ch.visionRange} 格`
+            : `菱形 ${ch.visionRange} 格`;
+        const skillIcon = ch.id === "lava_giant" ? "🔥" : "🎯";
+        const roleTag = ch.id === "lava_giant" ? "前排重裝 · 範圍灼燒" : "遠程狙擊 · 迷霧獵手";
+
+        document.getElementById("codex-overview-view").classList.add("hidden");
+        const detailView = document.getElementById("codex-detail-view");
+        detailView.classList.remove("hidden");
+
+        document.getElementById("codex-detail-content").innerHTML = `
+            <div class="detail-stage">
+                <div class="detail-hero-name">${ch.name}</div>
+                <div class="detail-role-tag">${roleTag}</div>
+                <div class="detail-stage-row">
+                    <button class="detail-nav-arrow" onclick="LobbyController.prevCodexHero()">◀</button>
+                    <div style="padding: 6px 0;">
+                        ${getCharImageHtml(ch.id, 156)}
+                    </div>
+                    <button class="detail-nav-arrow" onclick="LobbyController.nextCodexHero()">▶</button>
+                </div>
+            </div>
+
+            <div class="detail-info-panel">
+                <div class="detail-skill-header">
+                    <div class="detail-skill-icon">${skillIcon}</div>
+                    <div>
+                        <div style="font-size:17px; font-weight:900; color:#3e2723;">${ch.skillName}</div>
+                        <div style="font-size:12.5px; color:#795548; font-weight:bold;">專屬主動戰技</div>
+                    </div>
+                </div>
+
+                <div class="detail-stats-row">
+                    <span class="detail-stat-item">❤️ 生命 ${ch.maxHp}</span>
+                    <span class="detail-stat-item">⚔️ 普攻 ${ch.atkDmg}</span>
+                    <span class="detail-stat-item">👟 移動 ${ch.moveRange} 格</span>
+                    <span class="detail-stat-item">👁️ 視野 ${visionText}</span>
+                </div>
+
+                <div class="detail-desc-text">${ch.desc}</div>
+            </div>
+
+            <div class="detail-bottom-bar">
+                <button class="detail-back-btn" onclick="LobbyController.backToCodexOverview()">↩ 返回畫像</button>
+            </div>
+        `;
+    }
+
+    function backToCodexOverview() {
+        SoundFX.click();
+        showCodexOverview();
+    }
+
+    function prevCodexHero() {
+        openCodexDetail(currentCodexIndex - 1);
+    }
+
+    function nextCodexHero() {
+        openCodexDetail(currentCodexIndex + 1);
+    }
+
     function renderCodex() {
         const container = document.getElementById("codex-list");
         if (!container) return;
         container.innerHTML = "";
 
-        Object.values(CHARACTERS).forEach(ch => {
-            const visionText = ch.visionType === "cross"
-                ? `十字 ${ch.visionRange} 格`
-                : `菱形 ${ch.visionRange} 格`;
+        const chars = Object.values(CHARACTERS);
+        const countLabel = document.getElementById("codex-count-label");
+        if (countLabel) countLabel.innerText = `已收錄 (${chars.length}/${chars.length})`;
 
+        chars.forEach((ch, idx) => {
             const card = document.createElement("div");
-            card.className = "codex-card";
+            card.className = "scroll-card";
             card.innerHTML = `
-                <div class="codex-avatar">
-                    ${getCharImageHtml(ch.id, 72)}
+                <div class="scroll-name-banner">${ch.name}</div>
+                <div class="scroll-portrait-box">
+                    ${getCharImageHtml(ch.id, 108)}
                 </div>
-                <div class="codex-info">
-                    <div class="codex-title">
-                        <span>${ch.name}</span>
-                        <span style="font-size:12px; color:#f1c40f; background:#2c3e50; padding:2px 8px; border-radius:4px;">技能：${ch.skillName}</span>
-                    </div>
-                    <div class="stat-badges">
-                        <span class="stat-badge">❤️ 生命 ${ch.maxHp}</span>
-                        <span class="stat-badge">👟 移動 ${ch.moveRange} 格</span>
-                        <span class="stat-badge">⚔️ 普攻 ${ch.atkDmg} (射程 ${ch.atkRange})</span>
-                        <span class="stat-badge">👁️ 視野 ${visionText}</span>
-                    </div>
-                    <div class="codex-desc">${ch.desc}</div>
-                </div>
+                <div class="scroll-tap-hint">點擊檢視</div>
             `;
+            card.onclick = () => openCodexDetail(idx);
             container.appendChild(card);
         });
+
+        if (!document.getElementById("codex-detail-view").classList.contains("hidden")) {
+            openCodexDetail(currentCodexIndex);
+        }
     }
 
     function openCodex() {
         SoundFX.click();
+        showCodexOverview();
         renderCodex();
         showScreen("codex-screen");
     }
@@ -1568,7 +1836,11 @@ const LobbyController = (() => {
         handleStateUpdate(fresh);
     }
 
-    return { goToLobby, backToHome, openCodex, renderCodex, joinRoom, confirmCharacter, resetRoom };
+    return {
+        goToLobby, backToHome, openCodex, renderCodex,
+        backToCodexOverview, prevCodexHero, nextCodexHero,
+        joinRoom, confirmCharacter, resetRoom
+    };
 })();
 // #endregion
 
