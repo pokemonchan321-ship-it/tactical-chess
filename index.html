@@ -1612,9 +1612,8 @@ const LobbyController = (() => {
         const visionText = ch.visionType === "cross"
             ? `十字 ${ch.visionRange} 格`
             : `菱形 ${ch.visionRange} 格`;
-        const skillIconHtml = ch.id === "lava_giant"
-            ? `<img src="/char-img/skill_lava_burst" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block;">`
-            : `<span style="font-size:24px;">🎯</span>`;
+       const skillIconFile = ch.id === "lava_giant" ? "skill_lava_burst" : "skill_snipe";
+        const skillIconHtml = `<img src="/char-img/${skillIconFile}" style="width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block;">`;
         const roleTag = ch.id === "lava_giant" ? "前排重裝 · 範圍灼燒" : "遠程狙擊 · 迷霧獵手";
 
         document.getElementById("codex-overview-view").classList.add("hidden");
