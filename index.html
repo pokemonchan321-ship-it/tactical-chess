@@ -1582,31 +1582,30 @@ const NetworkEngine = (() => {
 const BGMController = (() => {
     const audio = new Audio('/audio/bgm_lobby');
     audio.loop = true;     // 無限循環播放
-    audio.volume = 0.35;   // 預設音量 35%
+    audio.volume = 0.4;    // 預設音量 40%
+    audio.preload = 'auto';
     let isMuted = false;
-    let started = false;
 
     function tryPlay() {
-        if (isMuted) return;
-        audio.play().then(() => {
-            started = true;
-        }).catch(() => {
-            // 等待玩家首次點擊畫面自動解鎖
-        });
+        if (isMuted || !audio.paused) return;
+        audio.play().catch(() => {});
     }
 
     function toggleMute() {
         isMuted = !isMuted;
         audio.muted = isMuted;
-        if (!isMuted && !started) tryPlay();
         const btn = document.getElementById('bgm-toggle-btn');
         if (btn) btn.innerText = isMuted ? '🔇 BGM 關' : '🎵 BGM 開';
+        if (!isMuted) {
+            audio.play().catch(err => console.warn('BGM 播放失敗:', err));
+        }
     }
 
+    // 只要尚未播放，玩家在畫面上任何點擊或按鍵都會持續嘗試啟動直到成功
     ['click', 'touchstart', 'keydown'].forEach(evt => {
         window.addEventListener(evt, () => {
-            if (!started && !isMuted) tryPlay();
-        }, { once: true });
+            if (!isMuted && audio.paused) tryPlay();
+        });
     });
 
     window.addEventListener('DOMContentLoaded', tryPlay);
