@@ -801,6 +801,9 @@
     </style>
 </head>
 <body>
+<button id="bgm-toggle-btn" onclick="BGMController.toggleMute()" style="position:fixed; top:14px; right:14px; z-index:9999; padding:6px 12px; border-radius:20px; border:1px solid #8d6e63; background:rgba(46,32,24,0.85); color:#f5e6c8; font-weight:bold; cursor:pointer;">
+        🎵 BGM 開
+    </button>
 
 <!-- #region 【1-5：HTML 畫面結構 (首頁 / 大廳 / 圖鑑 / 選角 / 戰鬥)】 -->
     <!-- 首頁主選單 -->
@@ -1572,6 +1575,43 @@ const NetworkEngine = (() => {
         startPolling,
         stopPolling
     };
+})();
+// #endregion
+
+// #region 【5-3：背景音樂控制器 (BGMController)】
+const BGMController = (() => {
+    const audio = new Audio('/audio/bgm_lobby');
+    audio.loop = true;     // 無限循環播放
+    audio.volume = 0.35;   // 預設音量 35%
+    let isMuted = false;
+    let started = false;
+
+    function tryPlay() {
+        if (isMuted) return;
+        audio.play().then(() => {
+            started = true;
+        }).catch(() => {
+            // 等待玩家首次點擊畫面自動解鎖
+        });
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        audio.muted = isMuted;
+        if (!isMuted && !started) tryPlay();
+        const btn = document.getElementById('bgm-toggle-btn');
+        if (btn) btn.innerText = isMuted ? '🔇 BGM 關' : '🎵 BGM 開';
+    }
+
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => {
+            if (!started && !isMuted) tryPlay();
+        }, { once: true });
+    });
+
+    window.addEventListener('DOMContentLoaded', tryPlay);
+
+    return { tryPlay, toggleMute, setVolume: (v) => { audio.volume = v; } };
 })();
 // #endregion
 

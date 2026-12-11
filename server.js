@@ -53,6 +53,23 @@ app.get("/char-img/:id", (req, res) => {
     res.status(404).end();
 });
 
+// 背景音樂與音效路由（自動兼容所有副檔名與大小寫，優先搜尋 audio/ 資料夾）
+app.get("/audio/:id", (req, res) => {
+    const safeId = req.params.id.replace(/[^a-zA-Z0-9_-]/g, "");
+    const validExts = [".mp3", ".wav", ".ogg", ".m4a", ".aac", ".webm"];
+    const searchDirs = [path.join(__dirname, "audio"), __dirname];
+    for (const dir of searchDirs) {
+        if (!fs.existsSync(dir)) continue;
+        const files = fs.readdirSync(dir);
+        const match = files.find(f => {
+            const parsed = path.parse(f);
+            return parsed.name.toLowerCase() === safeId.toLowerCase() && validExts.includes(parsed.ext.toLowerCase());
+        });
+        if (match) return res.sendFile(path.join(dir, match));
+    }
+    res.status(404).end();
+});
+
 // 監聽雲端動態分配的 PORT 與 0.0.0.0
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {
